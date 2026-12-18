@@ -1,6 +1,5 @@
 "use client";
 
-import Cal from "@calcom/embed-react";
 import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -15,16 +14,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useAppConfig } from "@/context/AppConfigContext";
 import { useAuth } from "@/lib/auth";
 
-import { CaptchaChallenge } from "./CaptchaChallenge";
+import { EnquiryConfirmation } from "./EnquiryConfirmation";
+import { buildEnquiryMailto, openEnquiryDraft, optionLabel } from "./enquiryMailto";
 import { FormTrustLine } from "./FormTrustLine";
 import { isValidEmail } from "./isPersonalEmail";
 import { HIRE_VOLUME_OPTIONS, type LeadSource } from "./leadFieldOptions";
 import { LeadModalShell } from "./LeadModalShell";
 import { PhoneField } from "./PhoneField";
-import { submitLead } from "./submitLead";
 
 interface HireExpertModalProps {
   open: boolean;
@@ -33,12 +31,8 @@ interface HireExpertModalProps {
   onOpenEnterprise: () => void;
 }
 
-export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }: HireExpertModalProps) {
-  const { user } = useAuth();  // logged-in identity (prefills the email field)
-  const { config } = useAppConfig();
-  // Deployment provenance (analytics only): cloud → cloud_app, else oss_app. OSS submits the
-  // lead anonymously (cloud can't verify its token), so the email field below is the identity.
-  const origin = config?.deploymentMode === "cloud" ? "cloud_app" : "oss_app";
+export function HireExpertModal({ open, onOpenChange, onOpenEnterprise }: HireExpertModalProps) {
+  const { user } = useAuth();
   // Logged-in user's email (Stack uses primaryEmail; local uses email) — prefilled, editable.
   const userEmail = user ? ("primaryEmail" in user ? user.primaryEmail ?? "" : user.email ?? "") : "";
 
@@ -49,10 +43,7 @@ export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }
   const [agentGoal, setAgentGoal] = useState("");
   const [phone, setPhone] = useState("");
   const [volume, setVolume] = useState("");
-  const [captchaActive, setCaptchaActive] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  // Cal.com booking link from the server's response (the server decides; the app only renders).
-  const [calLink, setCalLink] = useState<string | null>(null);
+  const [draftMailto, setDraftMailto] = useState<string | null>(null);
 
   // Prefill the email from the logged-in user when the modal opens (don't clobber edits).
   useEffect(() => {
@@ -61,12 +52,9 @@ export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }
 
   const reset = () => {
     setName(""); setCompany(""); setEmail(""); setJobTitle(""); setAgentGoal("");
-    setPhone(""); setVolume(""); setCaptchaActive(false); setSubmitting(false);
-    setCalLink(null);
+    setPhone(""); setVolume(""); setDraftMailto(null);
   };
 
-  // Required fields, independent of the anti-spam check (which is revealed only
-  // after the first submit click — see handleSubmit).
   const baseValid =
     Boolean(name.trim()) &&
     Boolean(company.trim()) &&
@@ -76,64 +64,36 @@ export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }
     Boolean(phone.trim()) &&
     Boolean(volume);
 
-  const canSubmit = baseValid && !submitting;
-
-  // Validate, then pop the anti-spam check on top of the modal.
   const handleSubmit = () => {
     if (!baseValid) {
       toast.error("Please fill in all required fields");
       return;
     }
-    setCaptchaActive(true);
+    const mailto = buildEnquiryMailto("Hire an Expert", [
+      { label: "Name", value: name },
+      { label: "Company", value: company },
+      { label: "Job Title", value: jobTitle },
+      { label: "Email", value: email },
+      { label: "Phone", value: phone },
+      { label: "Monthly Call Volume", value: optionLabel(HIRE_VOLUME_OPTIONS, volume) },
+      { label: "Agent Goal", value: agentGoal },
+    ]);
+    openEnquiryDraft(mailto);
+    setDraftMailto(mailto);
   };
 
-  // Runs once the captcha popup is verified.
-  const doSubmit = async () => {
-    setCaptchaActive(false);
-    setSubmitting(true);
-    try {
-      const result = await submitLead({
-        kind: "hire_expert",
-        source,
-        origin,
-        payload: { name, company, email, jobTitle, agentGoal, phone, volume },
-      });
-      // The server decides whether to return a booking link; if it does, show the calendar
-      // inline, else the email note. The app only reads the response — no logic of its own.
-      if (result?.show_calendar && result.cal_link) {
-        setSubmitting(false);
-        setCalLink(result.cal_link);
-      } else {
-        toast.success("Check your inbox - we just emailed you the next steps (give it a minute).");
-        reset();
-        onOpenChange(false);
-      }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-      setSubmitting(false);
-    }
-  };
-
-  // Booking state: the server returned a booking link — show the inline calendar in the modal.
-  if (calLink) {
+  if (draftMailto) {
     return (
       <LeadModalShell
         open={open}
         onOpenChange={(o) => { if (!o) reset(); onOpenChange(o); }}
         icon={Sparkles}
         eyebrow="Done-for-you"
-        title="Grab a time with our team"
-        description="Pick a time that works for you."
+        title="Enquiry ready"
+        description="Send the draft from your email app, or write to us directly."
         primary={{ label: "Done", onClick: () => { reset(); onOpenChange(false); } }}
       >
-        {/* Compact, zoomed-out calendar: render it larger, scale to 0.8, and clip the layout box left behind. */}
-        <div className="overflow-hidden" style={{ height: "440px" }}>
-          <Cal
-            calLink={calLink}
-            config={{ layout: "month_view", name, email }}
-            style={{ width: "113.64%", height: "500px", overflow: "auto", transform: "scale(0.88)", transformOrigin: "top left" }}
-          />
-        </div>
+        <EnquiryConfirmation mailto={draftMailto} />
       </LeadModalShell>
     );
   }
@@ -146,8 +106,8 @@ export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }
       eyebrow="Done-for-you"
       title="Let us build your voice agent"
       description="Building good voice agents is nuanced. Tell us what you need and we'll take it end-to-end."
-      primary={{ label: "Submit", onClick: handleSubmit, disabled: !canSubmit, loading: submitting }}
-      secondary={{ label: "Cancel", onClick: () => onOpenChange(false), disabled: submitting }}
+      primary={{ label: "Submit", onClick: handleSubmit, disabled: !baseValid }}
+      secondary={{ label: "Cancel", onClick: () => onOpenChange(false) }}
       helper={
         <button
           type="button"
@@ -158,7 +118,6 @@ export function HireExpertModal({ open, onOpenChange, source, onOpenEnterprise }
         </button>
       }
       trustLine={<FormTrustLine />}
-      overlay={captchaActive ? <CaptchaChallenge onVerified={doSubmit} onCancel={() => setCaptchaActive(false)} /> : undefined}
     >
       <div className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">

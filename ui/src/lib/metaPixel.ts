@@ -37,10 +37,6 @@ export function trackMetaCompleteRegistration(params?: MetaEventParams): void {
   metaTrack("CompleteRegistration", params);
 }
 
-export function trackMetaLead(params?: MetaEventParams): void {
-  metaTrack("Lead", params);
-}
-
 export function trackMetaInitiateCheckout(params?: MetaEventParams): void {
   metaTrack("InitiateCheckout", params);
 }
