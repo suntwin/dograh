@@ -1,6 +1,7 @@
 import { isNextRouterError } from "next/dist/client/components/is-next-router-error";
 import { redirect } from "next/navigation";
 
+import { getWorkflowCountApiV1WorkflowCountGet } from "@/client/sdk.gen";
 import { getServerAccessToken,getServerAuthProvider, getServerUser } from "@/lib/auth/server";
 import logger from '@/lib/logger';
 import { getRedirectUrl } from "@/lib/utils";
@@ -17,28 +18,51 @@ export default async function AfterSignInPage() {
 
     if (authProvider === 'stack' && user && 'getAuthJson' in user) {
         if (!user.selectedTeam) redirect("/workspace");
+        logger.debug('[AfterSignInPage] Stack user detected, getting auth token...');
         const token = await user.getAuthJson();
-        const redirectUrl = await getRedirectUrl(token?.accessToken ?? "");
+        logger.debug('[AfterSignInPage] Got token:', { hasToken: !!token?.accessToken });
+        const permissions = 'listPermissions' in user && 'selectedTeam' in user
+            ? await user.listPermissions(user.selectedTeam!) ?? []
+            : [];
+        logger.debug('[AfterSignInPage] Got permissions:', { count: permissions.length });
+        const redirectUrl = await getRedirectUrl(token?.accessToken ?? "", permissions);
         logger.debug('[AfterSignInPage] Redirecting to:', redirectUrl);
         redirect(redirectUrl);
     }
 
-    // Local provider, or no Stack user available.
+    // For local provider or if user is not available, check for existing workflows
+    logger.debug('[AfterSignInPage] Checking for existing workflows before fallback');
+
     try {
         const accessToken = await getServerAccessToken();
         if (accessToken) {
-            const redirectUrl = await getRedirectUrl(accessToken);
-            logger.debug('[AfterSignInPage] Redirecting to:', redirectUrl);
-            redirect(redirectUrl);
+            const countResponse = await getWorkflowCountApiV1WorkflowCountGet({
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                },
+            });
+
+            logger.debug('[AfterSignInPage] Found workflows:', {
+                total: countResponse.data?.total,
+                active: countResponse.data?.active
+            });
+
+            if (countResponse.data && countResponse.data.active > 0) {
+                logger.debug('[AfterSignInPage] Redirecting to /workflow - user has workflows');
+                redirect('/workflow');
+            } else {
+                logger.debug('[AfterSignInPage] Redirecting to /workflow/create - no workflows found');
+                redirect('/workflow/create');
+            }
         }
     } catch (error) {
         if (isNextRouterError(error)) {
             throw error;
         }
-        logger.error('[AfterSignInPage] Error choosing a landing page:', error);
+        logger.error('[AfterSignInPage] Error checking workflows:', error);
     }
 
-    // Every built-in role can read agents, so the agent list is the safest
-    // guess when the landing page could not be chosen.
-    redirect('/workflow');
+    // Default fallback
+    logger.debug('[AfterSignInPage] Final fallback redirect to /workflow/create');
+    redirect('/workflow/create');
 }

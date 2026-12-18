@@ -94,6 +94,23 @@ function StackAuthContextProvider({
     return userRef.current?.selectedTeam ?? null;
   }, []);
 
+  const listPermissions = React.useCallback(async (team?: unknown) => {
+    const user = userRef.current;
+    if (!user?.listPermissions) {
+      return [];
+    }
+    const targetTeam = team || user.selectedTeam;
+    if (!targetTeam) {
+      return [];
+    }
+    try {
+      const perms = await user.listPermissions(targetTeam);
+      return Array.isArray(perms) ? perms : [];
+    } catch {
+      return [];
+    }
+  }, []);
+
   const contextValue = useMemo(() => ({
     user: stackUser,
     isAuthenticated: !!stackUser,
@@ -104,7 +121,8 @@ function StackAuthContextProvider({
     logout,
     provider: 'stack' as const,
     getSelectedTeam,
-  }), [stackUser, getAccessToken, changePassword, redirectToLogin, logout, getSelectedTeam]);
+    listPermissions,
+  }), [stackUser, getAccessToken, changePassword, redirectToLogin, logout, getSelectedTeam, listPermissions]);
 
   return (
     <AuthContext.Provider value={contextValue}>

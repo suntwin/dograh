@@ -4,6 +4,7 @@ export type {
   AuthToken,
   AuthUser,
   BaseUser,
-  LocalUser
+  LocalUser,
+  TeamPermission
 } from './types';
 

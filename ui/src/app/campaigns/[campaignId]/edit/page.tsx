@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft } from 'lucide-react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import type { ITimezoneOption } from 'react-timezone-select';
 import { toast } from 'sonner';
@@ -21,7 +21,6 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { detailFromError } from '@/lib/apiError';
 import { useAuth } from '@/lib/auth';
-import { campaignPath } from '@/lib/campaignNavigation';
 
 import CampaignAdvancedSettings, { getTimezoneValue, type TimeSlot } from '../../CampaignAdvancedSettings';
 import TrafficSplitEditor, { trafficSplitError } from '../../TrafficSplitEditor';
@@ -31,8 +30,6 @@ export default function EditCampaignPage() {
     const router = useRouter();
     const params = useParams();
     const campaignId = parseInt(params.campaignId as string);
-
-    const detailPath = campaignPath(campaignId, useSearchParams().get('list'));
 
     // Loading state
     const [isLoading, setIsLoading] = useState(true);
@@ -111,7 +108,7 @@ export default function EditCampaignPage() {
 
                 // Redirect if campaign is completed or failed
                 if (['completed', 'failed'].includes(c.state)) {
-                    router.replace(detailPath);
+                    router.replace(`/campaigns/${campaignId}`);
                     return;
                 }
 
@@ -166,11 +163,11 @@ export default function EditCampaignPage() {
         } catch (error) {
             console.error('Failed to fetch campaign:', error);
             toast.error(error instanceof Error ? error.message : 'Failed to load campaign');
-            router.replace(detailPath);
+            router.replace(`/campaigns/${campaignId}`);
         } finally {
             setIsLoading(false);
         }
-    }, [user, getAccessToken, campaignId, router, detailPath]);
+    }, [user, getAccessToken, campaignId, router]);
 
     // Initial load
     useEffect(() => {
@@ -283,7 +280,7 @@ export default function EditCampaignPage() {
 
             if (response.data) {
                 toast.success('Campaign updated successfully');
-                router.push(detailPath);
+                router.push(`/campaigns/${campaignId}`);
             }
         } catch (error) {
             console.error('Failed to update campaign:', error);
@@ -296,7 +293,7 @@ export default function EditCampaignPage() {
     };
 
     const handleBack = () => {
-        router.push(detailPath);
+        router.push(`/campaigns/${campaignId}`);
     };
 
     if (isLoading) {

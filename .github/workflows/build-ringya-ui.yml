@@ -40,5 +40,6 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/dograh-ui:latest
             ghcr.io/${{ github.repository_owner }}/dograh-ui:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/dograh-ui:1.55.0
           cache-from: type=gha
           cache-to: type=gha,mode=max
