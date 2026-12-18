@@ -36,13 +36,7 @@ export interface FieldSchema {
     hidden_for_models?: string[];
     supported?: boolean;
     model_constraints?: (FieldSchema & { pattern: string })[];
-    custom_endpoint?: {
-        field: string;
-        default_hostname: string;
-        maximum: number;
-        description: string;
-        model_constraints?: FieldSchema["model_constraints"];
-    };
+    custom_endpoint?: { field: string; default_hostname: string; maximum: number; description: string };
     $ref?: string;
     properties?: Record<string, FieldSchema>;
     required?: string[];

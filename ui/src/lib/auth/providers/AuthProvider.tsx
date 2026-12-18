@@ -22,6 +22,7 @@ export interface AuthContextType {
   provider: string;
   // Stack-specific (optional)
   getSelectedTeam?: () => unknown;
+  listPermissions?: (team?: unknown) => Promise<Array<{ id: string }>>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);

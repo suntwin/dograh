@@ -30,7 +30,6 @@ import { Separator } from '@/components/ui/separator';
 import { CampaignRuns } from '@/components/workflow-runs';
 import { useOrganizationTimezone } from '@/hooks/useOrganizationTimezone';
 import { useAuth } from '@/lib/auth';
-import { campaignListPath, campaignPath } from '@/lib/campaignNavigation';
 import { formatDate, formatDateTime } from '@/lib/dateTime';
 
 import CampaignTrafficStats from '../CampaignTrafficStats';
@@ -41,7 +40,6 @@ export default function CampaignDetailPage() {
     const router = useRouter();
     const params = useParams();
     const searchParams = useSearchParams();
-    const listQuery = searchParams.get('list');
     const campaignId = parseInt(params.campaignId as string);
 
     // Redirect if not authenticated
@@ -107,7 +105,7 @@ export default function CampaignDetailPage() {
 
     // Handle back navigation
     const handleBack = () => {
-        router.push(campaignListPath(listQuery));
+        router.push('/campaigns');
     };
 
     // Handle CSV download
@@ -308,7 +306,7 @@ export default function CampaignDetailPage() {
             if (response.data) {
                 toast.success('Redial campaign created');
                 setIsRedialDialogOpen(false);
-                router.push(campaignPath(response.data.id, listQuery));
+                router.push(`/campaigns/${response.data.id}`);
             } else if (response.error) {
                 let errorMsg = 'Failed to create redial campaign';
                 if (typeof response.error === 'string') {
@@ -410,7 +408,7 @@ export default function CampaignDetailPage() {
         if (!campaign || isExecutingAction) return null;
 
         const editButton = canEdit ? (
-            <Button variant="outline" onClick={() => router.push(campaignPath(campaignId, listQuery, true))}>
+            <Button variant="outline" onClick={() => router.push(`/campaigns/${campaignId}/edit`)}>
                 <Pencil className="h-4 w-4 mr-2" />
                 Edit Campaign
             </Button>
@@ -480,8 +478,6 @@ export default function CampaignDetailPage() {
             </PageShell>
         );
     }
-
-    const { parent_campaign_id: parentId, redialed_campaign_id: redialId } = campaign;
 
     return (
         <PageShell className="space-y-6">
@@ -656,28 +652,28 @@ export default function CampaignDetailPage() {
                                     {campaign.executed_count} / {campaign.total_queued_count}
                                 </dd>
                             </div>
-                            {parentId && (
+                            {campaign.parent_campaign_id && (
                                 <div>
                                     <dt className="text-sm font-medium">Redial Of</dt>
                                     <dd className="mt-1">
                                         <button
-                                            onClick={() => router.push(campaignPath(parentId, listQuery))}
+                                            onClick={() => router.push(`/campaigns/${campaign.parent_campaign_id}`)}
                                             className="text-blue-600 hover:text-blue-800 hover:underline"
                                         >
-                                            Campaign #{parentId}
+                                            Campaign #{campaign.parent_campaign_id}
                                         </button>
                                     </dd>
                                 </div>
                             )}
-                            {redialId && (
+                            {campaign.redialed_campaign_id && (
                                 <div>
                                     <dt className="text-sm font-medium">Redialed As</dt>
                                     <dd className="mt-1">
                                         <button
-                                            onClick={() => router.push(campaignPath(redialId, listQuery))}
+                                            onClick={() => router.push(`/campaigns/${campaign.redialed_campaign_id}`)}
                                             className="text-blue-600 hover:text-blue-800 hover:underline"
                                         >
-                                            Campaign #{redialId}
+                                            Campaign #{campaign.redialed_campaign_id}
                                         </button>
                                     </dd>
                                 </div>
