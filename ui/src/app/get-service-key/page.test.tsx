@@ -165,7 +165,7 @@ describe('verified email service key onboarding', () => {
         fireEvent.click(button);
         await screen.findByLabelText('Your service key');
         expect(state.createKey).toHaveBeenCalledTimes(1);
-        expect(state.createKey).toHaveBeenCalledWith({ body: { name: 'OSS Dograh provider' }, headers: { Authorization: 'Bearer stack-access-token' } });
+        expect(state.createKey).toHaveBeenCalledWith({ body: { name: 'OSS Ringya provider' }, headers: { Authorization: 'Bearer stack-access-token' } });
         expect(screen.queryByRole('button', { name: 'Create service key' })).toBeNull();
         expect((screen.getByLabelText('Your service key') as HTMLInputElement).value).toBe('mps_sk_test');
     });
@@ -183,7 +183,8 @@ describe('verified email service key onboarding', () => {
         state.provider = provider;
         state.config!.deploymentMode = 'oss';
         render(<GetServiceKeyPage />);
-        expect(screen.getByRole('link', { name: 'Continue to Dograh' }).getAttribute('href')).toBe('https://app.dograh.com/get-service-key');
+        expect(screen.getByRole('link', { name: 'Open API keys' }).getAttribute('href')).toBe('/api-keys');
+        expect(screen.queryByRole('link', { name: /dograh/i })).toBeNull();
         expect(screen.queryByLabelText('Email')).toBeNull();
         expect(screen.queryByRole('button', { name: 'Create service key' })).toBeNull();
         expect(state.sendEmail).not.toHaveBeenCalled();
@@ -208,7 +209,7 @@ describe('verified email service key onboarding', () => {
         else state.config!.backendStatus = 'unreachable';
         render(<GetServiceKeyPage />);
         expect(screen.queryByRole('button', { name: 'Create service key' })).toBeNull();
-        expect(screen.queryByRole('link', { name: 'Continue to Dograh' })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'Continue to Ringya' })).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
         expect(state.refreshConfig).toHaveBeenCalledOnce();
         expect(state.createKey).not.toHaveBeenCalled();

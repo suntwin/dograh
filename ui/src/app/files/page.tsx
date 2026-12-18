@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PageLayout, PageSection } from "@/components/layout/PageLayout";
@@ -48,9 +48,7 @@ export default function FilesPage() {
 
     return (
         <PageLayout title="Knowledge Base Files" description={<>Upload and manage documents for your voice agents to reference.{" "}
-            <a href="https://docs.dograh.com/voice-agent/knowledge-base" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline">
-                Learn more <ExternalLink className="h-3 w-3" />
-            </a></>}>
+            </>}>
 
             <PageSection title="Your Documents"
                 description="Documents shared across all agents in your organization"

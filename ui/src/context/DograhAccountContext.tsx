@@ -24,8 +24,8 @@ interface DograhAccountContextValue {
 const DograhAccountContext = createContext<DograhAccountContextValue | null>(null);
 
 /**
- * Whether the selected organization has a Dograh key that Dograh accepts:
- * the key the agent builder and Dograh's other features run on. Shared so a
+ * Whether the selected organization has a Ringya key that Ringya accepts:
+ * the key the agent builder and Ringya's other features run on. Shared so a
  * connection made in one place (the setup step, the builder, the Models page)
  * updates the others.
  *
@@ -94,7 +94,7 @@ export function useDograhAccountContext(): DograhAccountContextValue {
     return context;
 }
 
-/** The organization's Dograh account status, read when the caller mounts enabled. */
+/** The organization's Ringya account status, read when the caller mounts enabled. */
 export function useDograhAccount(enabled = true): Omit<DograhAccountContextValue, 'request'> {
     const { status, isChecking, request, refresh } = useDograhAccountContext();
     // Cover this caller's first render, before its effect starts a fresh read.

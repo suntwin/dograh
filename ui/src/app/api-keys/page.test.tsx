@@ -42,11 +42,11 @@ describe('deployment-specific key management', () => {
         state.appConfig.config = { deploymentMode: 'oss' };
         render(<APIKeysPage />);
         await screen.findByText('No API keys found');
-        expect(screen.getByText('Manage API keys for accessing this Dograh installation.')).toBeDefined();
-        expect(screen.queryByRole('heading', { name: 'Dograh Service Keys' })).toBeNull();
+        expect(screen.getByText('Manage API keys for accessing this Ringya installation.')).toBeDefined();
+        expect(screen.queryByRole('heading', { name: 'Ringya Service Keys' })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Create Service Key' })).toBeNull();
         expect(screen.queryByText('No service keys found')).toBeNull();
-        expect(screen.queryByRole('link', { name: 'Connect your Dograh account' })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'Connect your Ringya account' })).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'Create New Key' }));
         expect(screen.getByRole('dialog', { name: 'Create New API Key' })).toBeDefined();
@@ -64,12 +64,12 @@ describe('deployment-specific key management', () => {
         const view = render(<APIKeysPage />);
         await screen.findByText('No API keys found');
         expect(state.getServiceKeys).not.toHaveBeenCalled();
-        expect(screen.queryByRole('heading', { name: 'Dograh Service Keys' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Ringya Service Keys' })).toBeNull();
 
         state.appConfig.config = { deploymentMode };
         view.rerender(<APIKeysPage />);
         expect(state.getServiceKeys).not.toHaveBeenCalled();
-        expect(screen.queryByRole('heading', { name: 'Dograh Service Keys' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Ringya Service Keys' })).toBeNull();
 
         state.appConfig.loading = false;
         view.rerender(<APIKeysPage />);
@@ -79,7 +79,7 @@ describe('deployment-specific key management', () => {
             expect(screen.getByRole('button', { name: 'Create Service Key' })).toBeDefined();
         } else {
             expect(state.getServiceKeys).not.toHaveBeenCalled();
-            expect(screen.queryByRole('heading', { name: 'Dograh Service Keys' })).toBeNull();
+            expect(screen.queryByRole('heading', { name: 'Ringya Service Keys' })).toBeNull();
         }
     });
 
@@ -88,7 +88,7 @@ describe('deployment-specific key management', () => {
         render(<APIKeysPage />);
         await screen.findByText('No API keys found');
         expect(state.getServiceKeys).not.toHaveBeenCalled();
-        expect(screen.queryByRole('heading', { name: 'Dograh Service Keys' })).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Ringya Service Keys' })).toBeNull();
     });
 });
 

@@ -8,8 +8,6 @@ import type { DocumentResponseSchema } from "@/client/types.gen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { KNOWLEDGE_BASE_DOC_URL } from "@/constants/documentation";
-
 interface DocumentSelectorProps {
     value: string[];
     onChange: (uuids: string[]) => void;
@@ -60,7 +58,7 @@ export const DocumentSelector = ({
                         {description && (
                             <Label className="text-xs text-muted-foreground">
                             {description}{" "}
-                            <a href={KNOWLEDGE_BASE_DOC_URL} target="_blank" rel="noopener noreferrer" className="underline">Learn more</a>
+
                         </Label>
                         )}
                     </>
@@ -90,7 +88,7 @@ export const DocumentSelector = ({
                     {description && (
                         <Label className="text-xs text-muted-foreground">
                             {description}{" "}
-                            <a href={KNOWLEDGE_BASE_DOC_URL} target="_blank" rel="noopener noreferrer" className="underline">Learn more</a>
+
                         </Label>
                     )}
                 </>

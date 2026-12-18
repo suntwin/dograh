@@ -83,8 +83,14 @@ export type ConfigurationSpec = Omit<ApiConfigurationSpec, ServiceRole | "llm_fa
 
 export type ConfigurationEditorMode = "dograh" | "cascade" | "realtime";
 export const MODE_LABELS: Record<ConfigurationEditorMode, string> = {
-    dograh: "Dograh", cascade: "BYOK", realtime: "Realtime",
+    dograh: "Ringya Managed", cascade: "BYOK", realtime: "Realtime",
 };
+
+/** User-facing provider name. The wire value (`dograh`, and any catalog title the API sends) stays unchanged. */
+export function providerDisplayTitle(provider: string, title?: string | null): string {
+    if (provider === "dograh") return MODE_LABELS.dograh;
+    return title || provider;
+}
 
 export type NamedModelConfiguration = Omit<NamedModelConfigurationResponse, "configuration"> & {
     configuration: ConfigurationSpec;

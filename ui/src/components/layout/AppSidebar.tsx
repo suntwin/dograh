@@ -383,18 +383,15 @@ export function AppSidebar() {
             {isBehind && latestRelease && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <a
-                    href="https://docs.dograh.com/deployment/update"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-900 transition-opacity hover:opacity-80 dark:bg-amber-950 dark:text-amber-200"
+                  <span
+                    className="inline-flex items-center gap-1 rounded-md border bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-amber-900 dark:bg-amber-950 dark:text-amber-200"
                   >
                     <ArrowUpCircle className="h-3 w-3" />
                     Update
-                  </a>
+                  </span>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  <p>Latest: {latestRelease} - click to see the update guide</p>
+                  <p>Latest: {latestRelease}</p>
                 </TooltipContent>
               </Tooltip>
             )}
@@ -423,7 +420,7 @@ export function AppSidebar() {
 
         {(provider === "stack" || access?.manages_membership) && (
           <div className="mt-3 notranslate" translate="no">
-            {/* Stack owns teams on hosted; Dograh owns workspaces with local auth. */}
+            {/* Stack owns teams on hosted; Ringya owns workspaces with local auth. */}
             {provider === "stack" ? <SidebarTeamSwitcher /> : <WorkspaceSwitcher />}
           </div>
         )}

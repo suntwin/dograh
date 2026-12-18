@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { visibleHref } from "@/lib/brandLinks";
 
 interface NodeEditDialogProps {
     open: boolean;
@@ -93,9 +94,9 @@ export const NodeEditDialog = ({
                 <DialogHeader>
                     <div className="flex items-center justify-between">
                         <DialogTitle>{title}</DialogTitle>
-                        {documentationUrl && (
+                        {visibleHref(documentationUrl) && (
                             <a
-                                href={documentationUrl}
+                                href={visibleHref(documentationUrl) ?? ""}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors pr-6"

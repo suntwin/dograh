@@ -4,7 +4,6 @@ import type { FC, ReactNode } from "react";
 
 import type { RoleInfo } from "@/client/types.gen";
 import { PageSection } from "@/components/layout/PageLayout";
-import { ENTERPRISE_UPGRADE_DOC_URL } from "@/constants/documentation";
 import { useAccess } from "@/context/AccessContext";
 import { roleLabel } from "@/lib/access/permissions";
 
@@ -16,18 +15,14 @@ export function EnterpriseNotice({ children }: { children: ReactNode }) {
     return <div className="space-y-1 text-sm">
         <p>{children}</p>
         <p className="text-muted-foreground">
-            This install runs the Community edition.{" "}
-            <a href={ENTERPRISE_UPGRADE_DOC_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                Upgrade it to Dograh Enterprise
-            </a>{" "}
-            with a licence key.
+            This install runs the Community edition. Upgrade it to Ringya Enterprise with a licence key.
         </p>
     </div>;
 }
 
 export const InvitationsSection: FC<{ roles: RoleInfo[] | null }> = () => (
     <PageSection title="Invitations">
-        <EnterpriseNotice>Inviting members is included in Dograh Enterprise.</EnterpriseNotice>
+        <EnterpriseNotice>Inviting members is included in Ringya Enterprise.</EnterpriseNotice>
     </PageSection>
 );
 
@@ -35,7 +30,7 @@ export const AcceptInvitation: FC<{ token: string }> = () => (
     <div className="space-y-2 text-center">
         <h1 className="text-2xl font-semibold tracking-tight">Workspace invitation</h1>
         <p className="text-sm leading-6 text-muted-foreground">
-            This installation needs Dograh Enterprise to accept workspace invitations.
+            This installation needs Ringya Enterprise to accept workspace invitations.
         </p>
     </div>
 );
@@ -53,7 +48,7 @@ export function MemberRoleSelect(props: {
 
 /** Role changes are an Enterprise route; Community shows roles as text. */
 export const changeMemberRole: (userId: number, role: string) => Promise<{ error?: unknown }> =
-    async () => ({ error: { detail: "Changing roles is included in Dograh Enterprise." } });
+    async () => ({ error: { detail: "Changing roles is included in Ringya Enterprise." } });
 
 export function LicenseSection() {
     const { access } = useAccess();
@@ -62,11 +57,7 @@ export function LicenseSection() {
     return (
         <div id="licence" className="scroll-mt-24">
             <PageSection title="Licence">
-                <p className="text-sm">This installation runs Dograh Community. To activate Dograh Enterprise, follow the{" "}
-                    <a href={ENTERPRISE_UPGRADE_DOC_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                        Enterprise upgrade guide
-                    </a>.
-                </p>
+                <p className="text-sm">This installation runs Ringya Community. Activate Ringya Enterprise with a licence key.</p>
             </PageSection>
         </div>
     );

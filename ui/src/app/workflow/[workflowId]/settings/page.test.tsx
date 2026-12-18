@@ -65,13 +65,13 @@ beforeEach(() => {
 it('starts its forms again from what the assistant saved', async () => {
     render(<WorkflowSettingsPage />);
     expect((await screen.findByTestId('duration')).textContent).toBe('300');
-    const now = saved({ max_call_duration: 600, dictionary: 'Dograh' });
+    const now = saved({ max_call_duration: 600, dictionary: 'Ringya' });
     mocks.workflow.mockResolvedValue(now);
 
     await assistantSaved(12);
 
     await waitFor(() => expect(duration()).toBe('600'));
-    expect(dictionary()).toBe('Dograh');
+    expect(dictionary()).toBe('Ringya');
     expect(mocks.state.loadSaved).toHaveBeenCalledWith(now.data);
     expect(mocks.toast.info).not.toHaveBeenCalled();
 });
@@ -79,14 +79,14 @@ it('starts its forms again from what the assistant saved', async () => {
 it('keeps a form with unsaved edits and says so', async () => {
     render(<WorkflowSettingsPage />);
     await screen.findByTestId('duration');
-    fireEvent.change(screen.getByLabelText('Dictionary'), { target: { value: 'Dograh, Twilio' } });
+    fireEvent.change(screen.getByLabelText('Dictionary'), { target: { value: 'Ringya, Twilio' } });
     mocks.workflow.mockResolvedValue(saved({ max_call_duration: 600, dictionary: '' }));
 
     await assistantSaved(12);
 
     // The untouched form takes the saved value; the edited one is as it was.
     await waitFor(() => expect(duration()).toBe('600'));
-    expect(dictionary()).toBe('Dograh, Twilio');
+    expect(dictionary()).toBe('Ringya, Twilio');
     expect(mocks.toast.info).toHaveBeenCalledOnce();
 
     // It is still kept through a second change, and starts again once its
@@ -94,7 +94,7 @@ it('keeps a form with unsaved edits and says so', async () => {
     mocks.workflow.mockResolvedValue(saved({ max_call_duration: 900, dictionary: 'Vonage' }));
     await assistantSaved(12);
     await waitFor(() => expect(duration()).toBe('900'));
-    expect(dictionary()).toBe('Dograh, Twilio');
+    expect(dictionary()).toBe('Ringya, Twilio');
     fireEvent.change(screen.getByLabelText('Dictionary'), { target: { value: 'Vonage' } });
     mocks.workflow.mockResolvedValue(saved({ max_call_duration: 900, dictionary: 'Plivo' }));
     await assistantSaved(12);

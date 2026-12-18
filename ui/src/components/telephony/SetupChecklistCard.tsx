@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { visibleHref } from "@/lib/brandLinks";
 
 interface SetupChecklistCardProps {
   checklist: ProviderSetupChecklist;
@@ -43,9 +44,9 @@ export function SetupChecklistCard({
       <CardHeader className="space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Setup checklist</CardTitle>
-          {checklist.docs_url && (
+          {visibleHref(checklist.docs_url) && (
             <a
-              href={checklist.docs_url}
+              href={visibleHref(checklist.docs_url) ?? ""}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-sm underline"
@@ -56,7 +57,7 @@ export function SetupChecklistCard({
         </div>
         <CardDescription>
           {connectivity === "sip"
-            ? "Dograh provides the SIP connection; you connect your own carrier and numbers to it."
+            ? "Ringya provides the SIP connection; you connect your own carrier and numbers to it."
             : "Finish these steps to place and receive calls on this configuration."}
         </CardDescription>
       </CardHeader>

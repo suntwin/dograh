@@ -2,6 +2,7 @@
 
 import { AlertTriangle, ExternalLink, MicOff } from "lucide-react";
 
+import { visibleHref } from "@/lib/brandLinks";
 import { cn } from "@/lib/utils";
 
 interface NoticeCardProps {
@@ -54,9 +55,9 @@ export function NoticeCard({
                 >
                     {text}
                 </div>
-                {linkHref && linkLabel ? (
+                {visibleHref(linkHref) && linkLabel ? (
                     <a
-                        href={linkHref}
+                        href={visibleHref(linkHref) ?? ""}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={cn(

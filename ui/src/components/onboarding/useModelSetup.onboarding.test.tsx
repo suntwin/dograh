@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-it.each(['missing', 'invalid'])('allows calls when onboarding fails and the Dograh status is %s', async status => {
+it.each(['missing', 'invalid'])('allows calls when onboarding fails and the Ringya status is %s', async status => {
     mocks.status = status;
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocks.read.mockResolvedValue({ error: { detail: 'Service unavailable' } });

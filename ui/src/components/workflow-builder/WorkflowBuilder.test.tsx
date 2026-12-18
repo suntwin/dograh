@@ -13,7 +13,7 @@ vi.mock('@/context/DograhAccountContext', () => ({ useDograhAccount: () => ({ st
 vi.mock('@/context/AppConfigContext', () => ({ useAppConfig: () => ({ config: { deploymentMode: mocks.deploymentMode } }) }));
 vi.mock('@/context/OnboardingContext', () => ({ useOnboarding: () => ({ loading: false, hasCompletedAction: () => false, markActionCompleted: vi.fn() }) }));
 vi.mock('@/components/model-connections/DograhAccountConnect', () => ({
-    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Dograh</button>,
+    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Ringya</button>,
 }));
 vi.mock('@/lib/auth', () => ({ useAuth: () => ({ user: mocks.signedIn ? { id: '1', organizationId: '7' } : null, loading: false, getAccessToken: mocks.token }) }));
 vi.mock('@/client/sdk.gen', () => ({
@@ -337,7 +337,7 @@ it('shows a sign-in action when authentication finishes without a user', () => {
     expect(mocks.get).not.toHaveBeenCalled();
 });
 
-it.each(['missing', 'invalid'])('waits for submission before offering setup when the Dograh key is %s, then sends the preserved prompt', async (status) => {
+it.each(['missing', 'invalid'])('waits for submission before offering setup when the Ringya key is %s, then sends the preserved prompt', async (status) => {
     mocks.dograhStatus = status;
     window.history.replaceState({}, '', '/workflow/create');
     render(<WorkflowBuilder />);
@@ -349,7 +349,7 @@ it.each(['missing', 'invalid'])('waits for submission before offering setup when
     expect(await screen.findByRole('dialog', { name: 'Set up AI models' })).toBeTruthy();
     expect((composer as HTMLTextAreaElement).value).toBe('Build my receptionist');
     expect(mocks.send).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Approve on Dograh' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve on Ringya' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(mocks.send).toHaveBeenCalledOnce());
     expect(mocks.send.mock.calls[0][0].body.message).toBe('Build my receptionist');
@@ -372,20 +372,20 @@ it('retains an edit request when setup is skipped and asks again on resubmission
     expect(await screen.findByRole('dialog', { name: 'Set up AI models' })).toBeTruthy();
 });
 
-it('asks hosted organizations to fix their Dograh connection on the Models page', async () => {
+it('asks hosted organizations to fix their Ringya connection on the Models page', async () => {
     mocks.dograhStatus = 'invalid';
     mocks.deploymentMode = 'saas';
     render(<WorkflowBuilder workflowId={41} />);
     const gate = await screen.findByRole('region', { name: 'Agent builder setup' });
     expect(gate.textContent).toContain('no longer accepts');
     expect(screen.getByRole('link', { name: 'Open Models page' }).getAttribute('href')).toBe('/model-configurations');
-    expect(screen.queryByRole('button', { name: 'Connect Dograh account' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Connect Ringya account' })).toBeNull();
     // Editing an agent already has a canvas.
     expect(screen.queryByRole('button', { name: 'Start from a blank canvas' })).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
 });
 
-it('holds sending until the Dograh status is known', async () => {
+it('holds sending until the Ringya status is known', async () => {
     mocks.dograhStatus = 'loading';
     window.history.replaceState({}, '', '/workflow/create');
     render(<WorkflowBuilder />);
@@ -601,7 +601,7 @@ it('opens as an assistant beside another page: its own conversation and a way to
     window.localStorage.clear();
     render(<WorkflowBuilder surface="assistant" />);
     await screen.findByText('How can I help?');
-    expect(screen.getByRole('heading', { name: 'Dograh assistant' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Ringya assistant' })).toBeTruthy();
     // The address belongs to the page underneath; its session is not this conversation.
     expect(mocks.get).not.toHaveBeenCalled();
     expect((screen.getByRole('link', { name: 'Build an agent' }) as HTMLAnchorElement).getAttribute('href')).toBe('/workflow/create');
@@ -640,11 +640,11 @@ it('keeps the remembered conversation and says so when it cannot be loaded right
 
 it('shows bold in a reply as bold, and leaves what the user typed as typed', async () => {
     mocks.get.mockResolvedValue({ data: { ...session, proposal: null, messages: [
-        { id: 'u', role: 'user', content: 'Explain **Dograh** to a customer' },
-        { id: 'a', role: 'assistant', content: '**In one sentence:** Dograh runs voice agents.\n- Phone and web calls' },
+        { id: 'u', role: 'user', content: 'Explain **Ringya** to a customer' },
+        { id: 'a', role: 'assistant', content: '**In one sentence:** Ringya runs voice agents.\n- Phone and web calls' },
     ] } });
     render(<WorkflowBuilder />);
     expect((await screen.findByText('In one sentence:')).tagName).toBe('STRONG');
-    expect(screen.getByText('Explain **Dograh** to a customer')).toBeTruthy();
+    expect(screen.getByText('Explain **Ringya** to a customer')).toBeTruthy();
     expect(screen.queryByText(/\*\*In one sentence/)).toBeNull();
 });

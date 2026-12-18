@@ -13,7 +13,7 @@ import { detailFromError } from "@/lib/apiError";
 import { cleanFallbackPolicy, compatibleConnections, selectionForConnection } from "./configuration";
 import { ConfigurationSelect } from "./ConfigurationSelect";
 import { SchemaFields } from "./SchemaFields";
-import type { FallbackCondition, FallbackRule, ModelConnectionCatalog, NamedModelConfiguration, ProviderConnection } from "./types";
+import { type FallbackCondition, type FallbackRule, type ModelConnectionCatalog, type NamedModelConfiguration, type ProviderConnection,providerDisplayTitle } from "./types";
 
 const CONDITIONS: { type: FallbackCondition["type"]; title: string; description: string }[] = [
     { type: "no_output", title: "Slow response", description: "Start another LLM if the primary has not produced answer text or a tool call within your time limit." },
@@ -89,7 +89,7 @@ export function LLMFallbackEditor({ saved, catalog, connections, onSaved }: {
                         <div className="space-y-1.5">
                             <Label htmlFor={`fallback-connection-${type}`}>Provider connection</Label>
                             <ConfigurationSelect id={`fallback-connection-${type}`} required value={connection?.uuid || ""} placeholder="Select an LLM connection"
-                                options={available.map(item => ({ value: item.uuid, label: `${item.name} · ${catalog.services.llm?.[item.provider]?.title || item.provider}` }))}
+                                options={available.map(item => ({ value: item.uuid, label: `${item.name} · ${providerDisplayTitle(item.provider, catalog.services.llm?.[item.provider]?.title)}` }))}
                                 onValueChange={uuid => {
                                     const next = available.find(item => item.uuid === uuid);
                                     if (next) update(type, { ...rule, target: selectionForConnection(catalog, "llm", next, rule.target, connections) });

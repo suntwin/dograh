@@ -31,14 +31,14 @@ const duration = () => (screen.getByLabelText(/Max Call Duration/i) as HTMLInput
 it('mounts a form again when its key changes and keeps the one whose key is held', () => {
     const view = render(sections({ dictionary: '', max_call_duration: 300 }, () => 0));
     expect(duration()).toBe('300');
-    fireEvent.change(words(), { target: { value: 'Dograh, Twilio' } });
+    fireEvent.change(words(), { target: { value: 'Ringya, Twilio' } });
     // A variable that is only half entered does not count as an unsaved edit.
     fireEvent.change(screen.getByPlaceholderText('Enter variable key'), { target: { value: 'first_name' } });
 
     // The forms around the dictionary start again; the dictionary is held.
     view.rerender(sections({ dictionary: 'Vonage', max_call_duration: 600 }, section => (section === 'dictionary' ? 0 : 1)));
     expect(duration()).toBe('600');
-    expect(words().value).toBe('Dograh, Twilio');
+    expect(words().value).toBe('Ringya, Twilio');
 
     // Once its own key changes, it takes the saved value too.
     view.rerender(sections({ dictionary: 'Vonage', max_call_duration: 600 }, () => 2));
