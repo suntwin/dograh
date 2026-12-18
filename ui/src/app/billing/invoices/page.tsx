@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Copy, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -26,13 +26,11 @@ import { useOrgConfig } from "@/context/OrgConfigContext";
 import { useOrganizationTimezone } from "@/hooks/useOrganizationTimezone";
 import { detailFromError } from "@/lib/apiError";
 import { useAuth } from "@/lib/auth";
-import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatDate } from "@/lib/dateTime";
 
 // Payments from before automatic invoicing were invoiced by hand; customers
 // ask for those by email. Shown rather than linked: mailto links do nothing
 // for people without an email app.
-const INVOICE_REQUEST_EMAIL = "founders@dograh.com";
 
 // Amounts arrive in the currency's minor unit: cents, paise, or whole yen.
 const formatAmount = (amountMinor: number, currency: string) => {
@@ -116,15 +114,6 @@ export default function InvoicesPage() {
         }
     };
 
-    const copyRequestEmail = async () => {
-        try {
-            await copyTextToClipboard(INVOICE_REQUEST_EMAIL);
-            toast.success("Email address copied");
-        } catch {
-            toast.error("Could not copy the email address");
-        }
-    };
-
     return (
         <PageLayout title="Invoices" description="Your credit purchases and their tax invoices."
             actions={<Button variant="outline" asChild>
@@ -135,16 +124,7 @@ export default function InvoicesPage() {
             </Button>}>
             {isOssMode ? (
                 <p className="text-muted-foreground">
-                    Invoices for credits bought on{" "}
-                    <a
-                        href="https://app.dograh.com/billing/invoices"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-foreground underline underline-offset-2"
-                    >
-                        app.dograh.com
-                    </a>{" "}
-                    are available there.
+                    Invoices for credits purchased on a hosted billing account are not listed in this installation.
                 </p>
             ) : fetchError ? (
                 <p role="alert" className="py-8 text-center text-destructive">{fetchError}</p>
@@ -211,16 +191,9 @@ export default function InvoicesPage() {
                     <DialogHeader>
                         <DialogTitle>Request this invoice</DialogTitle>
                         <DialogDescription>
-                            Email us with these payment details and we&apos;ll send you the invoice.
+                            Share these payment details with your workspace administrator to request the invoice.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-                        <span className="font-medium">{INVOICE_REQUEST_EMAIL}</span>
-                        <Button variant="outline" size="sm" onClick={copyRequestEmail}>
-                            <Copy className="h-4 w-4 mr-2" />
-                            Copy
-                        </Button>
-                    </div>
                     {requesting && (
                         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                             <dt className="text-muted-foreground">Date</dt>

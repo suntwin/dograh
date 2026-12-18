@@ -56,7 +56,7 @@ export function useModelSetup(source: 'builder' | 'call', enabled = true) {
         // Opening provider setup does not establish that usable keys exist.
         // Only an explicit skip suppresses future prompts in this organization.
         if (choice === 'skipped') markActionCompleted(dismissalKey);
-        // BYOK can run calls, but the builder always needs a Dograh account.
+        // BYOK can run calls, but the builder always needs a Ringya account.
         close(choice === 'dograh' || (source === 'call' && choice === 'skipped'));
     };
 

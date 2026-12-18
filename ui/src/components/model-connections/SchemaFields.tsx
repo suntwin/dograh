@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { VoiceSelector } from "@/components/VoiceSelector";
 import { VoiceSelectorModal } from "@/components/VoiceSelectorModal";
 import { LANGUAGE_DISPLAY_NAMES } from "@/constants/languages";
+import { visibleHref } from "@/lib/brandLinks";
 
 import { fieldForModel, isFieldVisible, resolveFieldSchema, schemaDefaults } from "./configuration";
 import { ConfigurationSelect } from "./ConfigurationSelect";
@@ -188,8 +189,8 @@ export function SchemaFields({ schema, values, onChange, secret = false, configu
                     setReplacing(previous => previous.filter(field => field !== name));
                     onChange(name, undefined);
                 }}>Keep existing credential</button>}
-                {(field.description || field.docs_url) && <p className="text-xs text-muted-foreground">{field.description}{" "}
-                    {field.docs_url && <a href={field.docs_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline">
+                {(field.description || visibleHref(field.docs_url)) && <p className="text-xs text-muted-foreground">{field.description}{" "}
+                    {visibleHref(field.docs_url) && <a href={visibleHref(field.docs_url) ?? ""} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline">
                         {field.docs_label || "Learn more"}<ExternalLink className="h-3 w-3" />
                     </a>}
                 </p>}

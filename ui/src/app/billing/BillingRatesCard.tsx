@@ -37,7 +37,7 @@ function RateRow({ label, detail, rate }: { label: string; detail: string; rate:
 /**
  * The per-minute rates this workspace pays, as MPS reports them, so a
  * negotiated rate shows here too. Self-hosted workspaces see the rate of the
- * Dograh account they connected, and pay no platform fee.
+ * Ringya account they connected, and pay no platform fee.
  */
 export function BillingRatesCard({ organizationId, selfHosted = false, refreshKey = 0 }: {
     organizationId: number | null | undefined;
@@ -98,10 +98,10 @@ export function BillingRatesCard({ organizationId, selfHosted = false, refreshKe
                         )}
                         {dograhModels && (
                             <RateRow
-                                label="Dograh models"
+                                label="Ringya Managed models"
                                 detail={selfHosted
-                                    ? "Calls that use Dograh models"
-                                    : "Added when a call uses Dograh models"}
+                                    ? "Calls that use Ringya Managed models"
+                                    : "Added when a call uses Ringya Managed models"}
                                 rate={dograhModels}
                             />
                         )}

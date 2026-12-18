@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 
-import ChatwootWidget from "@/components/ChatwootWidget";
 import { EventBanner } from "@/components/EventBanner";
 import AppLayout from "@/components/layout/AppLayout";
 import MetaPixel from "@/components/MetaPixel";
@@ -35,8 +34,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dograh",
-  description: "Open Source Voice Assistant Workflow Builder",
+  title: "Ringya Voice",
+  description: "Ringya Voice AI Receptionist Studio",
 };
 
 export default function RootLayout({
@@ -47,7 +46,7 @@ export default function RootLayout({
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
   const reoClientId = process.env.NEXT_PUBLIC_REO_CLIENT_ID?.trim();
-  // Dograh Cloud only. Self-hosted/OSS installs leave this blank and never
+  // Ringya Cloud only. Self-hosted/OSS installs leave this blank and never
   // render the event bar — same gating shape as the Meta Pixel above.
   const showEventBanner = process.env.NEXT_PUBLIC_EVENT_BANNER?.trim() === "1";
 
@@ -100,7 +99,6 @@ export default function RootLayout({
                             {children}
                           </AppLayout>
                           <Toaster />
-                          <ChatwootWidget />
                         </DograhAccountProvider>
                       </OnboardingProvider>
                     </TelephonyConfigWarningsProvider>

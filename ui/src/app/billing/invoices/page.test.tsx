@@ -88,19 +88,16 @@ describe("invoices page", () => {
         expect(screen.queryByRole("button", { name: /null/ })).toBeNull();
     });
 
-    it("shows where to email for an older invoice, with the payment details", async () => {
-        mocks.copy.mockResolvedValue(undefined);
+    it("shows payment details when an older invoice has to be requested", async () => {
         render(<InvoicesPage />);
         fireEvent.click(await screen.findByRole("button", { name: "Email us" }));
 
         const dialog = await screen.findByRole("dialog");
-        expect(dialog.textContent).toContain("founders@dograh.com");
+        expect(dialog.textContent).toContain("workspace administrator");
+        expect(dialog.textContent).not.toContain("dograh.com");
         expect(dialog.textContent).toContain(formatDate("2026-09-02T09:30:00Z", "UTC"));
         expect(dialog.textContent).toContain(money(25));
         expect(dialog.textContent).toContain("pay_old");
-        fireEvent.click(screen.getByRole("button", { name: "Copy" }));
-        await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("Email address copied"));
-        expect(mocks.copy).toHaveBeenCalledWith("founders@dograh.com");
     });
 
     it("downloads the invoice PDF under its number", async () => {
@@ -157,9 +154,8 @@ describe("invoices page", () => {
         mocks.config.deploymentMode = "oss";
         render(<InvoicesPage />);
 
-        expect(await screen.findByText(/available there/)).toBeTruthy();
-        expect(screen.getByRole("link", { name: "app.dograh.com" }).getAttribute("href"))
-            .toBe("https://app.dograh.com/billing/invoices");
+        expect(await screen.findByText(/not listed in this installation/)).toBeTruthy();
+        expect(screen.queryByRole("link", { name: /dograh/i })).toBeNull();
         expect(mocks.listPayments).not.toHaveBeenCalled();
     });
 });

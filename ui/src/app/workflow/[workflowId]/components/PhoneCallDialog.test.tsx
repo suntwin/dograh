@@ -13,7 +13,7 @@ vi.mock('@/context/DograhAccountContext', () => ({ useDograhAccount: () => ({ st
 vi.mock('@/context/UserConfigContext', () => ({ useUserConfig: () => ({ refreshConfig: vi.fn() }) }));
 vi.mock('@/context/OnboardingContext', () => ({ useOnboarding: () => ({ loading: false, hasCompletedAction: () => mocks.dismissed, markActionCompleted: mocks.markAction }) }));
 vi.mock('@/components/model-connections/DograhAccountConnect', () => ({
-    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Dograh</button>,
+    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Ringya</button>,
 }));
 vi.mock('@/client/sdk.gen', () => ({
     getPreferencesApiV1OrganizationsPreferencesGet: async () => ({ data: { test_phone_number: 'SIP/test' } }),
@@ -36,7 +36,7 @@ it('waits for Start Call before showing model setup and preserves the destinatio
     expect(await screen.findByRole('dialog', { name: 'Set up AI models' })).toBeTruthy();
     expect(mocks.call).not.toHaveBeenCalled();
     expect(start.textContent).toBe('Start Call');
-    fireEvent.click(screen.getByText('Approve on Dograh'));
+    fireEvent.click(screen.getByText('Approve on Ringya'));
     fireEvent.click(screen.getByText('Continue'));
     await waitFor(() => expect(mocks.call).toHaveBeenCalledOnce());
     expect(mocks.call).toHaveBeenCalledWith({ body: { workflow_id: 41, phone_number: 'SIP/test', telephony_configuration_id: 3, from_phone_number_id: null } });

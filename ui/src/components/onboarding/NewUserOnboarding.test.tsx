@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 describe('first run', () => {
-    it.each(['missing', 'invalid', 'connected', 'unknown'])('records OSS registration without setup when Dograh status is %s', async (status) => {
+    it.each(['missing', 'invalid', 'connected', 'unknown'])('records OSS registration without setup when Ringya status is %s', async (status) => {
         mocks.status = status;
         render(<NewUserOnboarding />);
         await waitFor(() => expect(mocks.markCompleted).toHaveBeenCalledWith());

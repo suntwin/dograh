@@ -46,7 +46,7 @@ function deployment(mode: string, status: ReturnType<typeof useDograhAccount>["s
     vi.mocked(useDograhAccount).mockReturnValue({ status, isChecking: false, refresh: vi.fn() });
 }
 
-describe("Dograh account section on the Models page", () => {
+describe("Ringya account section on the Models page", () => {
     it.each(["missing", "invalid"] as const)("offers to connect a self-hosted installation whose key is %s", (status) => {
         deployment("oss", status);
         render(<ModelConfigurationsManager />);
@@ -173,7 +173,7 @@ describe("provider connection and model configuration lists", () => {
         fireEvent.click(screen.getByRole("button", { name: "Toggle Archived" }));
         expect((screen.getByRole("button", { name: "Restore" }) as HTMLButtonElement).disabled).toBe(true);
         expect(screen.getByText(/Restore this configuration/).textContent).toContain("provider connections");
-        expect(screen.getByText("Dograh · Primary")).toBeDefined();
+        expect(screen.getByText("Ringya Managed · Primary")).toBeDefined();
     });
 
     it.each(["models", "providers"] as const)("shows newly archived %s in the archive section", async view => {

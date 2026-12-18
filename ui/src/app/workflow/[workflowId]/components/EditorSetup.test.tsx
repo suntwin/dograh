@@ -147,7 +147,7 @@ describe("editor setup", () => {
         expect(referencedVariables(directRangeNodes)).toEqual(["customer", "range"]);
     });
 
-    it("skips Dograh-supplied variables only where Dograh fills them in", () => {
+    it("skips Ringya-supplied variables only where Ringya fills them in", () => {
         const startNode = {
             ...nodes[0],
             data: {

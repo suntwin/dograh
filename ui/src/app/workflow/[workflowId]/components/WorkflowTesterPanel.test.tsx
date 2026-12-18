@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/context/AppConfigContext', () => ({ useAppConfig: () => ({ config: { deploymentMode: 'oss' } }) }));
 vi.mock('@/context/DograhAccountContext', () => ({ useDograhAccount: () => ({ status: setup.status, refresh: vi.fn() }) }));
 vi.mock('@/components/model-connections/DograhAccountConnect', () => ({
-    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Dograh</button>,
+    DograhAccountConnectFlow: ({ onConnected }: { onConnected: () => Promise<void> }) => <button onClick={() => void onConnected()}>Approve on Ringya</button>,
 }));
 
 vi.mock("@/client/sdk.gen", () => ({
@@ -105,7 +105,7 @@ describe("WorkflowTesterPanel voice run lifecycle", () => {
         fireEvent.click(button);
         expect(await screen.findByRole('dialog', { name: 'Set up AI models' })).toBeTruthy();
         expect(createRunMock).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByText('Approve on Dograh'));
+        fireEvent.click(screen.getByText('Approve on Ringya'));
         fireEvent.click(screen.getByText('Continue'));
         expect((await screen.findByTestId('voice-tester')).textContent).toBe('run:630140');
         expect(createRunMock).toHaveBeenCalledOnce();
@@ -171,7 +171,7 @@ describe("WorkflowTesterPanel voice run lifecycle", () => {
         expect(await screen.findByRole('dialog', { name: 'Set up AI models' })).toBeTruthy();
         expect(createChatMock).not.toHaveBeenCalled();
         if (choice === 'connect') {
-            fireEvent.click(screen.getByText('Approve on Dograh'));
+            fireEvent.click(screen.getByText('Approve on Ringya'));
             fireEvent.click(screen.getByText('Continue'));
         } else {
             fireEvent.click(screen.getByText('Skip for now'));

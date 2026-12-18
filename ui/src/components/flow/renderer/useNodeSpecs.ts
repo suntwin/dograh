@@ -9,9 +9,9 @@ import { useAuth } from "@/lib/auth";
 interface State {
     specs: NodeSpec[];
     specVersion: string | null;
-    /** Template variables Dograh sets in every run, test calls included. */
+    /** Template variables Ringya sets in every run, test calls included. */
     platformVariables: string[];
-    /** Template variables Dograh fills in the Start-node pre-call request. */
+    /** Template variables Ringya fills in the Start-node pre-call request. */
     preCallFetchVariables: string[];
     loading: boolean;
     error: string | null;

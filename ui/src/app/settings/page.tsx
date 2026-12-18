@@ -1,7 +1,5 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
-
 import { CallEventsSection } from "@/components/CallEventsSection";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { MCPSection } from "@/components/MCPSection";
@@ -37,16 +35,9 @@ export default function SettingsPage() {
         <CardHeader>
           <CardTitle>MCP Server</CardTitle>
           <CardDescription>
-            Let AI agents access your Dograh workspace and documentation via
+            Let AI agents access your Ringya workspace and documentation via
             the Model Context Protocol.{" "}
-            <a
-              href="https://docs.dograh.com/integrations/mcp"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 underline"
-            >
-              Learn more <ExternalLink className="h-3 w-3" />
-            </a>
+
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -59,14 +50,7 @@ export default function SettingsPage() {
           <CardTitle>Telemetry</CardTitle>
           <CardDescription>
             Configure Langfuse tracing for your voice agent calls.{" "}
-            <a
-              href="https://docs.dograh.com/configurations/tracing"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 underline"
-            >
-              Learn more <ExternalLink className="h-3 w-3" />
-            </a>
+
           </CardDescription>
         </CardHeader>
         <CardContent>

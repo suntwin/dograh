@@ -15,8 +15,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrgConfig } from "@/context/OrgConfigContext";
 import { detailFromError } from "@/lib/apiError";
+import { visibleHref } from "@/lib/brandLinks";
 
 import { connectionProviders } from "./configuration";
+import { providerDisplayTitle } from "./types";
 import { useModelConnections } from "./useModelConnections";
 
 export default function ProviderConnectionsManager({ docsUrl }: { docsUrl?: string }) {
@@ -45,9 +47,9 @@ export default function ProviderConnectionsManager({ docsUrl }: { docsUrl?: stri
 
     return <PageLayout title="Providers"
         description={<>Connect provider accounts with their credentials, then use them in your <Link href="/model-configurations" className="underline">named model configurations</Link>.
-            {docsUrl && <> <a href={docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">Learn more<ExternalLink className="h-3 w-3" /></a></>}</>}
+            {visibleHref(docsUrl) && <> <a href={visibleHref(docsUrl) ?? ""} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">Learn more<ExternalLink className="h-3 w-3" /></a></>}</>}
     >
-        <PageSection title="Provider Connections" description="Add multiple accounts from any provider, including Dograh."
+        <PageSection title="Provider Connections" description="Add multiple accounts from any provider, including Ringya."
             actions={<Button asChild><Link href="/provider-connections/new"><Plus className="h-4 w-4" />Add Provider</Link></Button>}>
             {loading && !catalog && <div className="grid gap-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>}
             {(error || actionError) && <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 p-4 text-sm text-destructive">
@@ -61,7 +63,7 @@ export default function ProviderConnectionsManager({ docsUrl }: { docsUrl?: stri
                         return <div key={connection.uuid} className={LIST_ROW_CLASS}>
                             <div className="min-w-0 flex-1 space-y-1">
                                 <h3 className="truncate font-medium"><Link href={`/provider-connections/${connection.uuid}`} className={LIST_ROW_TARGET_CLASS}>{connection.name}</Link></h3>
-                                <p className="text-sm text-muted-foreground">{entry?.title || connection.provider}</p>
+                                <p className="text-sm text-muted-foreground">{providerDisplayTitle(connection.provider, entry?.title)}</p>
                             </div>
                             <div className={LIST_ROW_ACTIONS_CLASS}>
                                 <Button asChild variant="ghost" size="sm"><Link href={`/provider-connections/${connection.uuid}`}><Pencil className="h-3.5 w-3.5" />Edit</Link></Button>
@@ -85,7 +87,7 @@ export default function ProviderConnectionsManager({ docsUrl }: { docsUrl?: stri
                                 <div className="min-w-0 flex-1 space-y-1">
                                     <div className="opacity-60">
                                         <h3 className="font-medium">{item.name}</h3>
-                                        <p className="text-sm text-muted-foreground">{providers[item.provider]?.title || item.provider}</p>
+                                        <p className="text-sm text-muted-foreground">{providerDisplayTitle(item.provider, providers[item.provider]?.title)}</p>
                                     </div>
                                 </div>
                                 <div className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto">

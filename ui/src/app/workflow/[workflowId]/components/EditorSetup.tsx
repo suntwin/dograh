@@ -64,7 +64,7 @@ function* templateStrings(value: unknown): Generator<string> {
     }
 }
 
-/** Variables Dograh fills in itself, as served by the node-types API. */
+/** Variables Ringya fills in itself, as served by the node-types API. */
 export interface SuppliedVariables {
     /** Set in every run, so never missing anywhere. */
     everywhere: readonly string[];
@@ -77,7 +77,7 @@ const PRE_CALL_FETCH_FIELD = "pre_call_fetch_";
 
 /**
  * Template variable names referenced anywhere in the node definitions,
- * except the ones Dograh fills in where they are used: `everywhere` in any
+ * except the ones Ringya fills in where they are used: `everywhere` in any
  * field, `preCallFetch` only in the pre-call request fields.
  */
 export function referencedVariables(nodes: FlowNode[], supplied: SuppliedVariables = NOTHING_SUPPLIED): string[] {
@@ -171,7 +171,7 @@ export function referencedVariables(nodes: FlowNode[], supplied: SuppliedVariabl
 
 /**
  * `supplied` is null until the node-types catalog has loaded; no variable is
- * reported missing before then, so Dograh's own variables are never flagged.
+ * reported missing before then, so Ringya's own variables are never flagged.
  */
 export function describeVariables(variables: Record<string, string>, nodes: FlowNode[], supplied: SuppliedVariables | null = NOTHING_SUPPLIED): { text: string; missing: string[] } {
     // Values written through the API may not be strings.

@@ -78,7 +78,7 @@ export type EventBannerEvent = {
   startsAt: string;
   /** ISO 8601 WITH offset. After this instant the bar retires itself. */
   endsAt: string;
-  /** Optional co-brand. Present: [Dograh] × [partner]. Absent: [Dograh]. */
+  /** Optional co-brand. Present: [Ringya] × [partner]. Absent: [Ringya]. */
   partner?: EventBannerPartner;
   /** PostHog `event` property on the `event_banner_clicked` capture. */
   analyticsId: string;
@@ -88,19 +88,6 @@ export type EventBannerEvent = {
 };
 
 export const events: EventBannerEvent[] = [
-  {
-    id: "experiments-tts-2026-10",
-    eyebrow: "NEW EXPERIMENT",
-    pulse: false,
-    title: "We tested 7 open TTS models on dates, prices & phone numbers.",
-    titleMobile: "We tested 7 open TTS models on dates & prices.",
-    url: "https://www.dograh.com/hub/experiments/tts-verbalization-benchmark",
-    cta: "Read the results",
-    startsAt: "2026-10-13T00:00:00+05:30",
-    endsAt: "2026-11-10T23:59:59+05:30",
-    analyticsId: "experiments_tts_verbalization",
-    storageKey: "dograh_event_banner_experiments_tts_dismissed",
-  },
   {
     id: "sftechweek-2026-10",
     title: "Own your agentic voice.",

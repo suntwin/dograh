@@ -248,7 +248,7 @@ export default function WorkspacePage() {
                 >
                     {!canAddWorkspace ? (
                         <EnterpriseNotice>
-                            Creating additional workspaces is included in the Dograh Enterprise plan.
+                            Creating additional workspaces is included in the Ringya Enterprise plan.
                         </EnterpriseNotice>
                     ) : (
                         <>
@@ -267,7 +267,7 @@ export default function WorkspacePage() {
                     {loadError && <p role="alert" className="text-sm text-destructive">{loadError}</p>}
                     {canManageMembers && !hasFeature(Feature.ROLE_ASSIGNMENT) && members && members.length > 1 && (
                         <EnterpriseNotice>
-                            Changing a member&apos;s role is part of Dograh Enterprise. The roles below
+                            Changing a member&apos;s role is part of Ringya Enterprise. The roles below
                             stay in effect.
                         </EnterpriseNotice>
                     )}

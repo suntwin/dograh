@@ -13,7 +13,7 @@ import { detailFromError } from "@/lib/apiError";
 import { connectionProviders, schemaDefaults } from "./configuration";
 import { ConfigurationSelect } from "./ConfigurationSelect";
 import { SchemaFields } from "./SchemaFields";
-import type { ModelConnectionCatalog, ProviderCatalogEntry, ProviderConnection, ServiceRole } from "./types";
+import { type ModelConnectionCatalog, type ProviderCatalogEntry, type ProviderConnection, providerDisplayTitle, type ServiceRole } from "./types";
 
 // The providers to offer, in the order of `keys` when given, so the first is chosen to start.
 function forService(providers: Record<string, ProviderCatalogEntry>, catalog: ModelConnectionCatalog, keys?: string[], role?: ServiceRole) {
@@ -89,13 +89,13 @@ export function ConnectionEditor({ catalog, connection, onSaved, providerKeys, r
             <Label htmlFor="connection-provider">Provider</Label>
             <ConfigurationSelect id="connection-provider" value={provider} required disabled={Boolean(connection)} onValueChange={changeProvider}
                 options={Object.entries(providers)
-                    .map(([key, schema]) => ({ value: key, label: schema.title || key }))
+                    .map(([key, schema]) => ({ value: key, label: providerDisplayTitle(key, schema.title) }))
                     .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }))} />
         </div>
         <div className="space-y-1.5"><Label htmlFor="connection-name">Connection name</Label>
             <Input id="connection-name" required maxLength={128} placeholder="Production account" value={name} onChange={event => setName(event.target.value)} /></div>
         {provider === "dograh" && <p className="text-sm text-muted-foreground">
-            Get a service key using your email at <a className="underline" href="https://app.dograh.com/get-service-key" target="_blank" rel="noopener noreferrer">Dograh</a>, then paste it below.
+            Create a service key on the API keys page, then paste it below.
         </p>}
         {entry && <>
             {Object.keys(entry.connection_fields).length > 0 && <fieldset className="space-y-3">

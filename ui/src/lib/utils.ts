@@ -44,7 +44,7 @@ export function debounce<T extends (...args: unknown[]) => unknown>(func: T, wai
 /**
  * Where `/` and `/after-sign-in` send a signed-in user.
  *
- * Decided by Dograh alone (the superuser flag and the user's role in the
+ * Decided by Ringya alone (the superuser flag and the user's role in the
  * selected workspace), never by permissions the auth provider keeps on its
  * own teams.
  */

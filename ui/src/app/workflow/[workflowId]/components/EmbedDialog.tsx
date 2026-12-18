@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy, ExternalLink, Loader2, MessageCircle, Mic, Plus, Rocket, Send, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, Loader2, MessageCircle, Mic, Plus, Rocket, Send, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { WIDGET_CONTEXT_DOC_URL, WIDGET_MODE_DOCUMENTATION_URLS } from "@/constants/documentation";
 import { HEADLESS_CHAT_EXAMPLE } from "@/constants/embedExamples";
 import { detailFromError } from "@/lib/apiError";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -455,15 +454,7 @@ export function EmbedDialog({
                             <Rocket className="h-5 w-5" />
                             Configure Widget
                         </DialogTitle>
-                        <a
-                            href={WIDGET_MODE_DOCUMENTATION_URLS[embedMode]}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors pr-6"
-                        >
-                            Docs
-                            <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
+
                     </div>
                     <DialogDescription>
                         Add &quot;{workflowName}&quot; to any website with a simple script tag.
@@ -1072,14 +1063,7 @@ document.getElementById('talk-btn').addEventListener('click', () => {
                                                 <code className="text-xs">{"window.DograhWidget.setContext({ ... })"}</code> for
                                                 details your page learns later. Each one is available in your prompts as{" "}
                                                 <code className="text-xs">{"{{initial_context.page_url}}"}</code>.{" "}
-                                                <a
-                                                    href={WIDGET_CONTEXT_DOC_URL}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="underline underline-offset-2 hover:text-foreground"
-                                                >
-                                                    Learn more
-                                                </a>
+
                                             </p>
                                         </div>
                                     </>

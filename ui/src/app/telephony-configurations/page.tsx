@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ChevronRight,
   Copy,
-  ExternalLink,
   Pencil,
   Plus,
   RotateCcw,
@@ -176,14 +175,7 @@ export default function TelephonyConfigurationsPage() {
     <>
       <PageLayout title="Telephony configurations" description={<>Connect one or more telephony provider accounts. Each campaign uses one
         configuration; inbound calls are routed to the right one by account ID.{" "}
-        <a
-          href="https://docs.dograh.com/integrations/telephony/overview"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 underline"
-        >
-          Learn more <ExternalLink className="h-3 w-3" />
-        </a></>}>
+        </>}>
         {telnyxMissingWebhookPublicKeyCount > 0 && (
           <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
             <div className="flex items-start gap-3">

@@ -17,6 +17,7 @@ import { useAppConfig } from "@/context/AppConfigContext";
 import { useDograhAccount } from "@/context/DograhAccountContext";
 import { useOrgConfig } from "@/context/OrgConfigContext";
 import { detailFromError } from "@/lib/apiError";
+import { visibleHref } from "@/lib/brandLinks";
 
 import { configurationMode } from "./configuration";
 import { DograhAccountConnect } from "./DograhAccountConnect";
@@ -62,8 +63,8 @@ export default function ModelConfigurationsManager({ docsUrl }: { docsUrl?: stri
     };
 
     return <PageLayout title="Models"
-        description={<>Create named model configurations using your <Link href="/provider-connections" className="underline">provider connections</Link> in Realtime, Dograh, or BYOK mode.
-            {docsUrl && <> <a href={docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">Learn more<ExternalLink className="h-3 w-3" /></a></>}</>}
+        description={<>Create named model configurations using your <Link href="/provider-connections" className="underline">provider connections</Link> in Realtime, Ringya, or BYOK mode.
+            {visibleHref(docsUrl) && <> <a href={visibleHref(docsUrl) ?? ""} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">Learn more<ExternalLink className="h-3 w-3" /></a></>}</>}
     >
         {showConnect && <DograhAccountConnect reconnect={!connectedHere && dograh.status === "invalid"}
             onConnected={async () => { setConnectedHere(true); await refresh(); await dograh.refresh(); }} />}

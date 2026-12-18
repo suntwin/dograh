@@ -17,7 +17,7 @@ vi.mock('@/context/OnboardingContext', () => ({ useOnboarding: () => ({ loading:
 vi.mock('@/components/model-connections/DograhAccountConnect', () => ({
     DograhAccountConnectFlow: ({ onConnected, onPendingChange }: { onConnected: () => Promise<void>; onPendingChange: (pending: boolean) => void }) => <>
         <button onClick={() => onPendingChange(true)}>Start connecting</button>
-        <button onClick={() => { onPendingChange(false); void onConnected(); }}>Approve on Dograh</button>
+        <button onClick={() => { onPendingChange(false); void onConnected(); }}>Approve on Ringya</button>
     </>,
 }));
 
@@ -54,7 +54,7 @@ it('prompts on the first call attempt and remembers an explicit skip across visi
     expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('still requires Dograh for the builder after the call prompt was skipped', async () => {
+it('still requires Ringya for the builder after the call prompt was skipped', async () => {
     mocks.dismissed.add('model_setup_dismissed:1');
     render(<Action source="builder" />);
     fireEvent.click(screen.getByText('Try action'));
@@ -111,8 +111,8 @@ it('resumes the pending action after connection without changing pages', async (
     mocks.status = 'invalid';
     render(<Action />);
     fireEvent.click(screen.getByText('Try action'));
-    expect(screen.getByText('Reconnect Dograh models')).toBeTruthy();
-    fireEvent.click(screen.getByText('Approve on Dograh'));
+    expect(screen.getByText('Reconnect Ringya Managed models')).toBeTruthy();
+    fireEvent.click(screen.getByText('Approve on Ringya'));
     expect(mocks.refresh).toHaveBeenCalledOnce();
     expect(mocks.proceed).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Continue'));

@@ -15,7 +15,7 @@ const rate = (price_per_minute: number, rounding_policy: string) => ({
 describe("BillingRatesCard", () => {
     beforeEach(() => mocks.getRates.mockReset());
 
-    it("shows the platform fee and the Dograh model rate in cents", async () => {
+    it("shows the platform fee and the Ringya Managed model rate in cents", async () => {
         mocks.getRates.mockResolvedValue({
             data: { platform_fee: rate(0.01, "ceil_minute"), dograh_models: rate(0.045, "ceil_1_second") },
         });
@@ -57,14 +57,14 @@ describe("formatRatePerMinute", () => {
 describe("BillingRatesCard self-hosted", () => {
     beforeEach(() => mocks.getRates.mockReset());
 
-    it("shows only the Dograh model rate of the connected account", async () => {
+    it("shows only the Ringya Managed model rate of the connected account", async () => {
         mocks.getRates.mockResolvedValue({
             data: { platform_fee: null, dograh_models: rate(0.04, "ceil_1_second") },
         });
         render(<BillingRatesCard organizationId={42} selfHosted />);
 
         expect(await screen.findByText("4¢/min")).toBeTruthy();
-        expect(screen.getByText("Calls that use Dograh models")).toBeTruthy();
+        expect(screen.getByText("Calls that use Ringya Managed models")).toBeTruthy();
         expect(screen.queryByText("Platform fee")).toBeNull();
     });
 });

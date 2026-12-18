@@ -38,6 +38,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { detailFromError } from "@/lib/apiError";
 import { useAuth } from "@/lib/auth";
+import { visibleHref } from "@/lib/brandLinks";
 import { copyTextToClipboard } from "@/lib/clipboard";
 
 interface ConfigFormDialogProps {
@@ -119,6 +120,7 @@ export function ConfigFormDialog({
     () => providers.find((p) => p.provider === providerName),
     [providers, providerName],
   );
+  const providerDocsUrl = visibleHref(currentProvider?.docs_url);
   const visibleFields = useMemo(
     () =>
       // Trunks are their own resource, edited alongside the SIP endpoints on
@@ -305,14 +307,14 @@ export function ConfigFormDialog({
                 Provider cannot be changed after creation.
               </p>
             )}
-            {currentProvider?.docs_url && (
+            {providerDocsUrl && (
               <a
-                href={currentProvider.docs_url}
+                href={providerDocsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs text-blue-600 underline"
               >
-                {currentProvider.display_name} docs <ExternalLink className="h-3 w-3" />
+                {currentProvider?.display_name} docs <ExternalLink className="h-3 w-3" />
               </a>
             )}
           </div>
