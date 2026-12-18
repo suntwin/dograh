@@ -1,9 +1,7 @@
 "use client";
 
-// Shared enterprise lead fields, rendered by BOTH the standalone EnterpriseModal
-// and the inline on-prem expansion of the onboarding form. One source of truth so
-// the two stay identical and submit through the same /api/v1/leads/enterprise
-// path. Controlled: the parent owns the values + the submit/captcha flow.
+// Shared enterprise enquiry fields. Controlled: the parent owns the values and
+// turns them into a mailto draft.
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
