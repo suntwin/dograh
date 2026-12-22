@@ -24,8 +24,12 @@ def secret():
 def require_gateway(headers):
     key = secret()
     supplied = headers.get("X-Ringya-Provider-Secret", "")
-    if (protected_workflow_id() is None or len(key) < 32
-            or not isinstance(supplied, str) or not hmac.compare_digest(key, supplied)):
+    if (
+        protected_workflow_id() is None
+        or len(key) < 32
+        or not isinstance(supplied, str)
+        or not hmac.compare_digest(key, supplied)
+    ):
         raise HTTPException(status_code=403, detail="Gateway authorization required")
 
 
@@ -35,8 +39,12 @@ def session_token(session_id):
     key = secret()
     if len(key) < 32:
         raise HTTPException(status_code=403, detail="Gateway authorization required")
-    return PREFIX + hmac.new(key.encode(), ("ringya-embed-v1:" + session_id).encode(),
-                             hashlib.sha256).hexdigest()
+    return (
+        PREFIX
+        + hmac.new(
+            key.encode(), ("ringya-embed-v1:" + session_id).encode(), hashlib.sha256
+        ).hexdigest()
+    )
 
 
 def deadline(value, now=None):

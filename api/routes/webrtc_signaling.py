@@ -58,8 +58,8 @@ from api.services.pipecat.ws_sender_registry import (
     unregister_ws_sender,
 )
 from api.services.quota_service import authorize_workflow_run_start
-from api.services.workflow.embed_session_service import validate_embed_origin
 from api.services.workflow import ringya_gateway
+from api.services.workflow.embed_session_service import validate_embed_origin
 
 router = APIRouter(prefix="/ws")
 
@@ -723,7 +723,11 @@ class SignalingManager:
                         call_context_vars,
                         user_provider_id=str(user.provider_id),
                         organization_id=organization_id,
-                        **({"gateway_deadline": gateway_deadline} if gateway_deadline else {}),
+                        **(
+                            {"gateway_deadline": gateway_deadline}
+                            if gateway_deadline
+                            else {}
+                        ),
                     )
                 )
                 self._pipeline_tasks.add(pipeline_task)
@@ -941,7 +945,9 @@ async def public_signaling_websocket(
         return
 
     protected = embed_token.workflow_id == ringya_gateway.protected_workflow_id()
-    if protected and (not embed_token.is_active or not session_token.startswith(ringya_gateway.PREFIX)):
+    if protected and (
+        not embed_token.is_active or not session_token.startswith(ringya_gateway.PREFIX)
+    ):
         await websocket.close(code=1008, reason="Gateway session required")
         return
     if session_token.startswith(ringya_gateway.PREFIX) and not protected:
@@ -955,8 +961,12 @@ async def public_signaling_websocket(
         await websocket.close(code=1008, reason="Invalid user")
         return
 
-    if protected and not await db_client.claim_ringya_gateway_session(session_token, embed_token.workflow_id):
-        await websocket.close(code=1008, reason="Gateway session already used or expired")
+    if protected and not await db_client.claim_ringya_gateway_session(
+        session_token, embed_token.workflow_id
+    ):
+        await websocket.close(
+            code=1008, reason="Gateway session already used or expired"
+        )
         return
 
     async def run_signaling():
