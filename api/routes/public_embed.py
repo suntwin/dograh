@@ -33,6 +33,7 @@ from api.schemas.embed_chat import (
     PublicEmbedChatStreamEvent,
 )
 from api.schemas.widget_texts import WidgetTexts
+from api.services.workflow import ringya_gateway
 from api.services.workflow.embed_chat_limiter import allow_embed_chat_init
 from api.services.workflow.embed_context import sanitize_embed_context_variables
 from api.services.workflow.embed_session_service import (
@@ -49,7 +50,6 @@ from api.services.workflow.embed_text_chat_service import (
     stream_embed_text_chat_turn,
 )
 from api.services.workflow.run_creation import prepare_workflow_run_inputs
-from api.services.workflow import ringya_gateway
 from api.services.workflow.text_chat_session_service import (
     TextChatPendingTurnLostError,
     TextChatSessionExecutionError,
@@ -340,7 +340,10 @@ async def _initialize_embed_session(
         gateway_deadline = ringya_gateway.deadline(init_request.gateway_deadline_epoch)
         if (embed_token.settings or {}).get("widgetType") == "chat" or stream_response:
             raise HTTPException(status_code=400, detail="Gateway voice sessions only")
-    elif init_request.gateway_session_id is not None or init_request.gateway_deadline_epoch is not None:
+    elif (
+        init_request.gateway_session_id is not None
+        or init_request.gateway_deadline_epoch is not None
+    ):
         raise HTTPException(status_code=403, detail="Gateway workflow not configured")
 
     # Validate domain
@@ -358,11 +361,20 @@ async def _initialize_embed_session(
     if gateway_token:
         existing = await db_client.get_embed_session_by_token(gateway_token)
         if existing:
-            if existing.embed_token_id != embed_token.id or existing.expires_at != gateway_deadline:
+            if (
+                existing.embed_token_id != embed_token.id
+                or existing.expires_at != gateway_deadline
+            ):
                 raise HTTPException(status_code=409, detail="Reservation conflict")
             return InitEmbedResponse(
-                session_token=gateway_token, workflow_run_id=existing.workflow_run_id,
-                config={"workflow_id": embed_token.workflow_id, "workflow_run_id": existing.workflow_run_id, **(embed_token.settings or {})}, widget_type="voice",
+                session_token=gateway_token,
+                workflow_run_id=existing.workflow_run_id,
+                config={
+                    "workflow_id": embed_token.workflow_id,
+                    "workflow_run_id": existing.workflow_run_id,
+                    **(embed_token.settings or {}),
+                },
+                widget_type="voice",
             )
 
     # Widget type is derived from the embed token's settings — never from the
@@ -461,10 +473,16 @@ async def _initialize_embed_session(
             # A concurrent duplicate may have committed the unique token first.
             # Do not log DB errors which could include session credentials.
             existing = await db_client.get_embed_session_by_token(gateway_token)
-            if existing and existing.embed_token_id == embed_token.id and existing.expires_at == gateway_deadline:
+            if (
+                existing
+                and existing.embed_token_id == embed_token.id
+                and existing.expires_at == gateway_deadline
+            ):
                 return InitEmbedResponse(
-                    session_token=gateway_token, workflow_run_id=existing.workflow_run_id,
-                    config={"workflow_id": embed_token.workflow_id}, widget_type="voice",
+                    session_token=gateway_token,
+                    workflow_run_id=existing.workflow_run_id,
+                    config={"workflow_id": embed_token.workflow_id},
+                    widget_type="voice",
                 )
         else:
             logger.error(f"Failed to create embed session: {e}")
@@ -641,8 +659,11 @@ async def get_public_turn_credentials(
 
     try:
         # Use session token as identifier for TURN credentials
-        credentials = (generate_turn_credentials(f"embed:{session_token[-16:]}", ttl=remaining)
-                       if protected else generate_turn_credentials(f"embed:{session_token[:16]}"))
+        credentials = (
+            generate_turn_credentials(f"embed:{session_token[-16:]}", ttl=remaining)
+            if protected
+            else generate_turn_credentials(f"embed:{session_token[:16]}")
+        )
         return TurnCredentialsResponse(**credentials)
     except Exception as e:
         if protected:
@@ -663,6 +684,7 @@ async def options_turn_credentials(request: Request, session_token: str):
         session_token, request.headers.get("origin", ""), "GET, OPTIONS"
     )
 
+
 class GatewayCapabilitiesRequest(BaseModel):
     token: str
 
@@ -677,24 +699,36 @@ async def gateway_capabilities(request: Request, payload: GatewayCapabilitiesReq
     workflow_id = ringya_gateway.protected_workflow_id()
     token = await db_client.get_embed_token_by_token(payload.token)
     origin = get_request_origin(request)
-    if (not token or not token.is_active or token.workflow_id != workflow_id
-            or (token.expires_at and token.expires_at <= datetime.now(UTC))
-            or (token.settings or {}).get("widgetType") == "chat"
-            or not token.allowed_domains or not origin
-            or any("*" in str(domain) or not validate_embed_origin(origin, [domain])
-                   for domain in token.allowed_domains)
-            or not validate_embed_origin(origin, token.allowed_domains)):
+    if (
+        not token
+        or not token.is_active
+        or token.workflow_id != workflow_id
+        or (token.expires_at and token.expires_at <= datetime.now(UTC))
+        or (token.settings or {}).get("widgetType") == "chat"
+        or not token.allowed_domains
+        or not origin
+        or any(
+            "*" in str(domain) or not validate_embed_origin(origin, [domain])
+            for domain in token.allowed_domains
+        )
+        or not validate_embed_origin(origin, token.allowed_domains)
+    ):
         raise HTTPException(status_code=403, detail="Gateway embed unavailable")
-    return {"contract": "ringya-gateway-v2", "workflow_id": workflow_id,
-            "max_seconds": ringya_gateway.MAX_SECONDS,
-            "turn_enabled": _turn_credentials_available()}
+    return {
+        "contract": "ringya-gateway-v2",
+        "workflow_id": workflow_id,
+        "max_seconds": ringya_gateway.MAX_SECONDS,
+        "turn_enabled": _turn_credentials_available(),
+    }
 
 
 @router.post("/gateway/status")
 async def gateway_status(request: Request, payload: GatewayStatusRequest):
     ringya_gateway.require_gateway(request.headers)
     token = ringya_gateway.session_token(payload.session_id)
-    result = await db_client.ringya_gateway_session_status(token, ringya_gateway.protected_workflow_id())
+    result = await db_client.ringya_gateway_session_status(
+        token, ringya_gateway.protected_workflow_id()
+    )
     if result is None:
         # Missing state does not prove a timed-out init never ran.
         return {"ended": False}
