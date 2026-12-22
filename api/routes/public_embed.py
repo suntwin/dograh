@@ -611,11 +611,21 @@ async def get_public_turn_credentials(
     origin = get_request_origin(request)
 
     try:
-        await resolve_embed_session(session_token, origin)
+        embed_session, embed_token = await resolve_embed_session(session_token, origin)
     except (EmbedSessionNotFoundError, EmbedTokenNotFoundError) as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
     except EmbedSessionValidationError as e:
         raise HTTPException(status_code=403, detail=str(e)) from e
+
+    protected = embed_token.workflow_id == ringya_gateway.protected_workflow_id()
+    gateway_token = session_token.startswith(ringya_gateway.PREFIX)
+    if protected or gateway_token:
+        if not protected or not gateway_token:
+            raise HTTPException(status_code=403, detail="Gateway session required")
+        ringya_gateway.require_gateway(request.headers)
+        remaining = int((embed_session.expires_at - datetime.now(UTC)).total_seconds())
+        if remaining <= 0:
+            raise HTTPException(status_code=403, detail="Gateway session expired")
 
     if origin:
         _allow_embed_origin(response, origin)
@@ -631,10 +641,14 @@ async def get_public_turn_credentials(
 
     try:
         # Use session token as identifier for TURN credentials
-        credentials = generate_turn_credentials(f"embed:{session_token[:16]}")
+        credentials = (generate_turn_credentials(f"embed:{session_token[-16:]}", ttl=remaining)
+                       if protected else generate_turn_credentials(f"embed:{session_token[:16]}"))
         return TurnCredentialsResponse(**credentials)
     except Exception as e:
-        logger.error(f"Failed to generate TURN credentials for embed session: {e}")
+        if protected:
+            logger.error("Failed to generate gateway TURN credentials")
+        else:
+            logger.error(f"Failed to generate TURN credentials for embed session: {e}")
         raise HTTPException(
             status_code=500,
             detail="Failed to generate TURN credentials",
@@ -649,15 +663,31 @@ async def options_turn_credentials(request: Request, session_token: str):
         session_token, request.headers.get("origin", ""), "GET, OPTIONS"
     )
 
+class GatewayCapabilitiesRequest(BaseModel):
+    token: str
+
+
 class GatewayStatusRequest(BaseModel):
     session_id: str
 
 
 @router.post("/gateway/capabilities")
-async def gateway_capabilities(request: Request):
+async def gateway_capabilities(request: Request, payload: GatewayCapabilitiesRequest):
     ringya_gateway.require_gateway(request.headers)
-    return {"contract": "ringya-gateway-v1", "workflow_id": ringya_gateway.protected_workflow_id(),
-            "max_seconds": ringya_gateway.MAX_SECONDS}
+    workflow_id = ringya_gateway.protected_workflow_id()
+    token = await db_client.get_embed_token_by_token(payload.token)
+    origin = get_request_origin(request)
+    if (not token or not token.is_active or token.workflow_id != workflow_id
+            or (token.expires_at and token.expires_at <= datetime.now(UTC))
+            or (token.settings or {}).get("widgetType") == "chat"
+            or not token.allowed_domains or not origin
+            or any("*" in str(domain) or not validate_embed_origin(origin, [domain])
+                   for domain in token.allowed_domains)
+            or not validate_embed_origin(origin, token.allowed_domains)):
+        raise HTTPException(status_code=403, detail="Gateway embed unavailable")
+    return {"contract": "ringya-gateway-v2", "workflow_id": workflow_id,
+            "max_seconds": ringya_gateway.MAX_SECONDS,
+            "turn_enabled": _turn_credentials_available()}
 
 
 @router.post("/gateway/status")
