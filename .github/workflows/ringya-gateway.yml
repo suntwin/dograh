@@ -59,4 +59,4 @@ jobs:
             -e DATABASE_URL=postgresql+asyncpg://postgres:ci-disposable@ringya-ci-db:5432/ringya_ci \
             -e REDIS_URL=redis://ringya-ci-redis:6379 \
             -e ENVIRONMENT=local -e LOG_LEVEL=WARNING -e RINGYA_GATEWAY_CI_ONLY=1 \
-            ringya-gateway-ci:local python -m api.tests.ringya_gateway_runtime
+            ringya-gateway-ci:local sh -c 'alembic -c api/alembic.ini upgrade head && python -m api.tests.ringya_gateway_runtime'
