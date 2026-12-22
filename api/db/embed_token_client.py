@@ -9,7 +9,7 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.db.base_client import BaseDBClient
-from api.db.models import EmbedSessionModel, EmbedTokenModel, OrganizationModel
+from api.db.models import EmbedSessionModel, EmbedTokenModel, OrganizationModel, WorkflowRunModel
 
 
 class EmbedTokenClient(BaseDBClient):
@@ -361,3 +361,52 @@ class EmbedTokenClient(BaseDBClient):
                 else None,
                 "allowed_domains": token.allowed_domains,
             }
+
+    async def claim_ringya_gateway_session(self, token: str, workflow_id: int) -> bool:
+        """Atomically consume a single gateway voice connection on its run row."""
+        async with self.async_session() as session:
+            result = await session.execute(
+                select(WorkflowRunModel, EmbedSessionModel.expires_at)
+                .join(EmbedSessionModel, EmbedSessionModel.workflow_run_id == WorkflowRunModel.id)
+                .join(EmbedTokenModel, EmbedTokenModel.id == EmbedSessionModel.embed_token_id)
+                .where(EmbedSessionModel.session_token == token,
+                       WorkflowRunModel.workflow_id == workflow_id,
+                       EmbedTokenModel.workflow_id == workflow_id,
+                       EmbedTokenModel.is_active.is_(True),
+                       EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()))
+                .with_for_update(of=WorkflowRunModel)
+            )
+            row = result.one_or_none()
+            if not row:
+                return False
+            run, expires = row
+            if (expires <= datetime.now(UTC) or run.is_completed
+                    or (run.annotations or {}).get("ringya_gateway_claimed")):
+                return False
+            run.annotations = {**(run.annotations or {}), "ringya_gateway_claimed": True}
+            await session.commit()
+            return True
+
+    async def ringya_gateway_session_status(self, token: str, workflow_id: int) -> dict | None:
+        # Lock the same row so an expiry check cannot race a signaling claim.
+        async with self.async_session() as session:
+            result = await session.execute(
+                select(WorkflowRunModel, EmbedSessionModel.expires_at)
+                .join(EmbedSessionModel, EmbedSessionModel.workflow_run_id == WorkflowRunModel.id)
+                .join(EmbedTokenModel, EmbedTokenModel.id == EmbedSessionModel.embed_token_id)
+                .where(EmbedSessionModel.session_token == token,
+                       WorkflowRunModel.workflow_id == workflow_id,
+                       EmbedTokenModel.workflow_id == workflow_id,
+                       EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()))
+                .with_for_update(of=WorkflowRunModel)
+            )
+            row = result.one_or_none()
+            if not row:
+                return None
+            run, expires = row
+            claimed = bool((run.annotations or {}).get("ringya_gateway_claimed"))
+            if not claimed and expires <= datetime.now(UTC):
+                return {"ended": True, "actual_cents": 0}
+            # Completed run is provider-owned evidence. Unknown cost remains
+            # reserved in full on Receptionist, not replaced with a guess.
+            return {"ended": bool(run.is_completed), "actual_cents": None}

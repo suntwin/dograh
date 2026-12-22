@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime
 from typing import Optional
 
 from fastapi import HTTPException
@@ -529,21 +530,36 @@ async def run_pipeline_smallwebrtc(
     call_context_vars: dict = {},
     user_provider_id: str | None = None,
     organization_id: int | None = None,
+    gateway_deadline: datetime | None = None,
 ) -> None:
     """Run pipeline for WebRTC connections."""
     # Register before any async setup so deploy drains see calls that are still
     # resolving DB/config/transport state.
     register_worker_active_call(workflow_run_id)
     try:
-        await _run_pipeline_smallwebrtc_impl(
-            webrtc_connection,
-            workflow_id,
-            workflow_run_id,
-            user_id,
-            call_context_vars=call_context_vars,
-            user_provider_id=user_provider_id,
-            organization_id=organization_id,
-        )
+        async def run():
+            await _run_pipeline_smallwebrtc_impl(
+                webrtc_connection,
+                workflow_id,
+                workflow_run_id,
+                user_id,
+                call_context_vars=call_context_vars,
+                user_provider_id=user_provider_id,
+                organization_id=organization_id,
+            )
+        if gateway_deadline is None:
+            await run()
+        else:
+            remaining = (gateway_deadline - datetime.now(UTC)).total_seconds()
+            try:
+                if remaining <= 0:
+                    return
+                async with asyncio.timeout(remaining):
+                    await run()
+            except TimeoutError:
+                logger.info("Gateway deadline reached for run {}", workflow_run_id)
+            finally:
+                await webrtc_connection.disconnect()
     finally:
         try:
             await call_concurrency.unregister_active_call(workflow_run_id)

@@ -59,6 +59,7 @@ from api.services.pipecat.ws_sender_registry import (
 )
 from api.services.quota_service import authorize_workflow_run_start
 from api.services.workflow.embed_session_service import validate_embed_origin
+from api.services.workflow import ringya_gateway
 
 router = APIRouter(prefix="/ws")
 
@@ -424,6 +425,7 @@ class SignalingManager:
         enforce_call_concurrency: bool = False,
         call_concurrency_source: str = "webrtc",
         allow_client_context_vars: bool = True,
+        gateway_deadline: datetime | None = None,
     ):
         """Handle WebSocket connection for signaling."""
         await websocket.accept()
@@ -445,6 +447,7 @@ class SignalingManager:
                     enforce_call_concurrency,
                     call_concurrency_source,
                     allow_client_context_vars,
+                    gateway_deadline,
                 )
         except WebSocketDisconnect:
             logger.info(f"WebSocket disconnected for {connection_id}")
@@ -490,6 +493,7 @@ class SignalingManager:
         enforce_call_concurrency: bool,
         call_concurrency_source: str = "webrtc",
         allow_client_context_vars: bool = True,
+        gateway_deadline: datetime | None = None,
     ):
         """Handle incoming WebSocket messages."""
         msg_type = message.get("type")
@@ -507,6 +511,7 @@ class SignalingManager:
                 enforce_call_concurrency,
                 call_concurrency_source,
                 allow_client_context_vars,
+                gateway_deadline,
             )
         elif msg_type == "ice-candidate":
             await self._handle_ice_candidate(payload, connection_key)
@@ -525,11 +530,15 @@ class SignalingManager:
         enforce_call_concurrency: bool,
         call_concurrency_source: str = "webrtc",
         allow_client_context_vars: bool = True,
+        gateway_deadline: datetime | None = None,
     ):
         """Handle offer message and create answer with ICE trickling."""
         pc_id = payload.get("pc_id")
         sdp = payload.get("sdp")
         type_ = payload.get("type")
+        if gateway_deadline is not None and gateway_deadline <= datetime.now(UTC):
+            await ws.close(code=1008, reason="Gateway session expired")
+            return
         call_context_vars = (
             payload.get("call_context_vars", {}) if allow_client_context_vars else {}
         )
@@ -714,6 +723,7 @@ class SignalingManager:
                         call_context_vars,
                         user_provider_id=str(user.provider_id),
                         organization_id=organization_id,
+                        **({"gateway_deadline": gateway_deadline} if gateway_deadline else {}),
                     )
                 )
                 self._pipeline_tasks.add(pipeline_task)
@@ -930,6 +940,14 @@ async def public_signaling_websocket(
         await websocket.close(code=1008, reason="Domain not allowed")
         return
 
+    protected = embed_token.workflow_id == ringya_gateway.protected_workflow_id()
+    if protected and (not embed_token.is_active or not session_token.startswith(ringya_gateway.PREFIX)):
+        await websocket.close(code=1008, reason="Gateway session required")
+        return
+    if session_token.startswith(ringya_gateway.PREFIX) and not protected:
+        await websocket.close(code=1008, reason="Gateway disabled")
+        return
+
     # Create a minimal user object for compatibility with signaling manager
     # Use the embed token creator as the user
     user = await db_client.get_user_by_id(embed_token.created_by)
@@ -937,16 +955,37 @@ async def public_signaling_websocket(
         await websocket.close(code=1008, reason="Invalid user")
         return
 
-    # Handle the WebSocket connection using the existing signaling manager
-    await signaling_manager.handle_websocket(
-        websocket,
-        embed_token.workflow_id,
-        embed_session.workflow_run_id,
-        user,
-        embed_token.organization_id,
-        enforce_call_concurrency=True,
-        call_concurrency_source="public_embed",
-        # Embed context was already sanitized and persisted during /init.
-        # Never let the signaling payload overwrite server-owned run context.
-        allow_client_context_vars=False,
-    )
+    if protected and not await db_client.claim_ringya_gateway_session(session_token, embed_token.workflow_id):
+        await websocket.close(code=1008, reason="Gateway session already used or expired")
+        return
+
+    async def run_signaling():
+        await signaling_manager.handle_websocket(
+            websocket,
+            embed_token.workflow_id,
+            embed_session.workflow_run_id,
+            user,
+            embed_token.organization_id,
+            enforce_call_concurrency=True,
+            call_concurrency_source="public_embed",
+            # Embed context was already sanitized and persisted during /init.
+            # Never let the signaling payload overwrite server-owned run context.
+            allow_client_context_vars=False,
+            **({"gateway_deadline": embed_session.expires_at} if protected else {}),
+        )
+
+    if not protected:
+        await run_signaling()
+        return
+    try:
+        # The handler's finally disconnects its peer connections. A separate
+        # pipeline-time deadline is passed below to bound detached work.
+        remaining = (embed_session.expires_at - datetime.now(UTC)).total_seconds()
+        if remaining <= 0:
+            await websocket.close(code=1008, reason="Gateway session expired")
+            return
+        async with asyncio.timeout(remaining):
+            await run_signaling()
+    except TimeoutError:
+        if websocket.application_state == WebSocketState.CONNECTED:
+            await websocket.close(code=1000, reason="Gateway deadline reached")
