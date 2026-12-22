@@ -9,7 +9,12 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.db.base_client import BaseDBClient
-from api.db.models import EmbedSessionModel, EmbedTokenModel, OrganizationModel, WorkflowRunModel
+from api.db.models import (
+    EmbedSessionModel,
+    EmbedTokenModel,
+    OrganizationModel,
+    WorkflowRunModel,
+)
 
 
 class EmbedTokenClient(BaseDBClient):
@@ -367,37 +372,61 @@ class EmbedTokenClient(BaseDBClient):
         async with self.async_session() as session:
             result = await session.execute(
                 select(WorkflowRunModel, EmbedSessionModel.expires_at)
-                .join(EmbedSessionModel, EmbedSessionModel.workflow_run_id == WorkflowRunModel.id)
-                .join(EmbedTokenModel, EmbedTokenModel.id == EmbedSessionModel.embed_token_id)
-                .where(EmbedSessionModel.session_token == token,
-                       WorkflowRunModel.workflow_id == workflow_id,
-                       EmbedTokenModel.workflow_id == workflow_id,
-                       EmbedTokenModel.is_active.is_(True),
-                       EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()))
+                .join(
+                    EmbedSessionModel,
+                    EmbedSessionModel.workflow_run_id == WorkflowRunModel.id,
+                )
+                .join(
+                    EmbedTokenModel,
+                    EmbedTokenModel.id == EmbedSessionModel.embed_token_id,
+                )
+                .where(
+                    EmbedSessionModel.session_token == token,
+                    WorkflowRunModel.workflow_id == workflow_id,
+                    EmbedTokenModel.workflow_id == workflow_id,
+                    EmbedTokenModel.is_active.is_(True),
+                    EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()),
+                )
                 .with_for_update(of=WorkflowRunModel)
             )
             row = result.one_or_none()
             if not row:
                 return False
             run, expires = row
-            if (expires <= datetime.now(UTC) or run.is_completed
-                    or (run.annotations or {}).get("ringya_gateway_claimed")):
+            if (
+                expires <= datetime.now(UTC)
+                or run.is_completed
+                or (run.annotations or {}).get("ringya_gateway_claimed")
+            ):
                 return False
-            run.annotations = {**(run.annotations or {}), "ringya_gateway_claimed": True}
+            run.annotations = {
+                **(run.annotations or {}),
+                "ringya_gateway_claimed": True,
+            }
             await session.commit()
             return True
 
-    async def ringya_gateway_session_status(self, token: str, workflow_id: int) -> dict | None:
+    async def ringya_gateway_session_status(
+        self, token: str, workflow_id: int
+    ) -> dict | None:
         # Lock the same row so an expiry check cannot race a signaling claim.
         async with self.async_session() as session:
             result = await session.execute(
                 select(WorkflowRunModel, EmbedSessionModel.expires_at)
-                .join(EmbedSessionModel, EmbedSessionModel.workflow_run_id == WorkflowRunModel.id)
-                .join(EmbedTokenModel, EmbedTokenModel.id == EmbedSessionModel.embed_token_id)
-                .where(EmbedSessionModel.session_token == token,
-                       WorkflowRunModel.workflow_id == workflow_id,
-                       EmbedTokenModel.workflow_id == workflow_id,
-                       EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()))
+                .join(
+                    EmbedSessionModel,
+                    EmbedSessionModel.workflow_run_id == WorkflowRunModel.id,
+                )
+                .join(
+                    EmbedTokenModel,
+                    EmbedTokenModel.id == EmbedSessionModel.embed_token_id,
+                )
+                .where(
+                    EmbedSessionModel.session_token == token,
+                    WorkflowRunModel.workflow_id == workflow_id,
+                    EmbedTokenModel.workflow_id == workflow_id,
+                    EmbedTokenModel.organization_id.in_(OrganizationModel.active_ids()),
+                )
                 .with_for_update(of=WorkflowRunModel)
             )
             row = result.one_or_none()
