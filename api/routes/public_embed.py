@@ -49,6 +49,7 @@ from api.services.workflow.embed_text_chat_service import (
     stream_embed_text_chat_turn,
 )
 from api.services.workflow.run_creation import prepare_workflow_run_inputs
+from api.services.workflow import ringya_gateway
 from api.services.workflow.text_chat_session_service import (
     TextChatPendingTurnLostError,
     TextChatSessionExecutionError,
@@ -72,6 +73,8 @@ class InitEmbedRequest(BaseModel):
 
     token: str
     context_variables: Optional[dict] = None
+    gateway_session_id: str | None = None
+    gateway_deadline_epoch: int | None = None
 
 
 class InitEmbedResponse(BaseModel):
@@ -328,6 +331,18 @@ async def _initialize_embed_session(
     if embed_token.expires_at and embed_token.expires_at < datetime.now(UTC):
         raise HTTPException(status_code=403, detail="Embed token has expired")
 
+    protected = embed_token.workflow_id == ringya_gateway.protected_workflow_id()
+    gateway_token = None
+    gateway_deadline = None
+    if protected:
+        ringya_gateway.require_gateway(request.headers)
+        gateway_token = ringya_gateway.session_token(init_request.gateway_session_id)
+        gateway_deadline = ringya_gateway.deadline(init_request.gateway_deadline_epoch)
+        if (embed_token.settings or {}).get("widgetType") == "chat" or stream_response:
+            raise HTTPException(status_code=400, detail="Gateway voice sessions only")
+    elif init_request.gateway_session_id is not None or init_request.gateway_deadline_epoch is not None:
+        raise HTTPException(status_code=403, detail="Gateway workflow not configured")
+
     # Validate domain
     if not validate_embed_origin(origin, embed_token.allowed_domains or []):
         logger.warning(
@@ -337,6 +352,18 @@ async def _initialize_embed_session(
 
     if origin:
         _allow_embed_origin(response, origin)
+
+    # A stable, secret-derived token ties the provider run to the gateway
+    # reservation. A retry cannot create another billable voice session.
+    if gateway_token:
+        existing = await db_client.get_embed_session_by_token(gateway_token)
+        if existing:
+            if existing.embed_token_id != embed_token.id or existing.expires_at != gateway_deadline:
+                raise HTTPException(status_code=409, detail="Reservation conflict")
+            return InitEmbedResponse(
+                session_token=gateway_token, workflow_run_id=existing.workflow_run_id,
+                config={"workflow_id": embed_token.workflow_id, "workflow_run_id": existing.workflow_run_id, **(embed_token.settings or {})}, widget_type="voice",
+            )
 
     # Widget type is derived from the embed token's settings — never from the
     # request — so a client can't turn a voice token into a chat session.
@@ -409,11 +436,14 @@ async def _initialize_embed_session(
                 annotations={"embed": {"source": "embed_widget", "modality": "text"}},
             )
     except Exception as e:
-        logger.error(f"Failed to create workflow run: {e}")
+        if gateway_token:
+            logger.error("Failed to create gateway workflow run")
+        else:
+            logger.error(f"Failed to create workflow run: {e}")
         raise HTTPException(status_code=500, detail="Failed to create workflow run")
 
     # Generate session token
-    session_token = generate_session_token()
+    session_token = gateway_token or generate_session_token()
 
     # Create embed session
     try:
@@ -424,10 +454,20 @@ async def _initialize_embed_session(
             client_ip=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent", "")[:500],
             origin=origin[:255],
-            expires_at=datetime.now(UTC) + timedelta(hours=1),  # 1 hour expiry
+            expires_at=gateway_deadline or datetime.now(UTC) + timedelta(hours=1),
         )
     except Exception as e:
-        logger.error(f"Failed to create embed session: {e}")
+        if gateway_token:
+            # A concurrent duplicate may have committed the unique token first.
+            # Do not log DB errors which could include session credentials.
+            existing = await db_client.get_embed_session_by_token(gateway_token)
+            if existing and existing.embed_token_id == embed_token.id and existing.expires_at == gateway_deadline:
+                return InitEmbedResponse(
+                    session_token=gateway_token, workflow_run_id=existing.workflow_run_id,
+                    config={"workflow_id": embed_token.workflow_id}, widget_type="voice",
+                )
+        else:
+            logger.error(f"Failed to create embed session: {e}")
         raise HTTPException(status_code=500, detail="Failed to create session")
 
     # Seed the greeting turn after quota authorization. The streaming endpoint
@@ -608,3 +648,24 @@ async def options_turn_credentials(request: Request, session_token: str):
     return await _session_preflight_response(
         session_token, request.headers.get("origin", ""), "GET, OPTIONS"
     )
+
+class GatewayStatusRequest(BaseModel):
+    session_id: str
+
+
+@router.post("/gateway/capabilities")
+async def gateway_capabilities(request: Request):
+    ringya_gateway.require_gateway(request.headers)
+    return {"contract": "ringya-gateway-v1", "workflow_id": ringya_gateway.protected_workflow_id(),
+            "max_seconds": ringya_gateway.MAX_SECONDS}
+
+
+@router.post("/gateway/status")
+async def gateway_status(request: Request, payload: GatewayStatusRequest):
+    ringya_gateway.require_gateway(request.headers)
+    token = ringya_gateway.session_token(payload.session_id)
+    result = await db_client.ringya_gateway_session_status(token, ringya_gateway.protected_workflow_id())
+    if result is None:
+        # Missing state does not prove a timed-out init never ran.
+        return {"ended": False}
+    return result
