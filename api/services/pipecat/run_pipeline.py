@@ -537,6 +537,7 @@ async def run_pipeline_smallwebrtc(
     # resolving DB/config/transport state.
     register_worker_active_call(workflow_run_id)
     try:
+
         async def run():
             await _run_pipeline_smallwebrtc_impl(
                 webrtc_connection,
@@ -547,6 +548,7 @@ async def run_pipeline_smallwebrtc(
                 user_provider_id=user_provider_id,
                 organization_id=organization_id,
             )
+
         if gateway_deadline is None:
             await run()
         else:
