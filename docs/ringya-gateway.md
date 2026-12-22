@@ -21,9 +21,11 @@ detached pipeline are time-bounded. Unknown completion or cost must never
 refund a reservation. The authoritative status endpoint returns zero only
 for a confirmed unclaimed expired session and otherwise retains full reserve.
 
+The v2 capability request (POST /public/embed/gateway/capabilities) requires the dedicated embed token and site Origin in addition to the provider secret. It rejects wildcard or unrelated embed allowlists. For protected voice sessions, TURN credential minting also requires the provider secret, rejects legacy sessions and bounds credential TTL by the absolute reservation deadline. TURN allocation lifetime, traffic quotas, and credential refresh behavior still need runtime validation; credential expiry alone does not guarantee an existing relay allocation stops. Redact bearer/session token paths and secret headers in API/proxy access logs.
+
 Before deploy: test actual concurrency against PostgreSQL, gateway init
 idempotency, expired and replayed signaling, termination during active audio
-and during setup, cost reconciliation, and existing non-gateway voice/chat
+and during setup, cost reconciliation, relay allocation limits, and existing non-gateway voice/chat
 flows. The repo's Compose currently uses a prebuilt Dograh API image;
 this change requires building and deploying the updated API image and passing
 environment variables to that container. No live workflow change in this PR.
